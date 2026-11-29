@@ -1,0 +1,2749 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>ProSport League</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Rubik:wght@400;500;600&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+/* Layout: one-column phone app. ProSport-orange band with the logo on top, white cards beneath, fixed tab bar at the bottom.
+   Brand: clay orange #E8622A + white + near-black ink; display type Montserrat (as in the PROSPORT wordmark). */
+:root {
+  --band: #E8622A; --on-band: #FFFFFF; --on-band-ink: #2B1209; --on-band-accent: #B2461A;
+  --band-line: rgba(255, 255, 255, 0.45); --band-track: rgba(255, 255, 255, 0.34); --clay: #E8622A;
+  --bg: #ECEAE7; --surface: #FFFFFF; --surface-2: #F4F2F0; --line: #E3DEDA; --ink: #21160F; --muted: #6B5F58;
+  --accent-ink: #B2461A; --btn-bg: #C4501A; --btn-fg: #FFFFFF; --seg-on-bg: #C4501A; --seg-on-fg: #FFFFFF;
+  --board: #21160F; --on-board: #FFFFFF; --board-soft: rgba(255, 255, 255, 0.62); --board-dim: rgba(255, 255, 255, 0.34); --board-line: rgba(255, 255, 255, 0.12); --board-warn: #F2B957;
+  --zone: #A8421A; --zone-soft: #FCE4D6; --ok: #1D7243; --ok-soft: #DCF0E3;
+  --warn: #855200; --warn-soft: #F7EACB; --bad: #A3261E; --bad-soft: #F6DDD9;
+  --av-bg: #FCE4D6; --av-fg: #A8421A; --qr-bg: #FFFFFF; --scrim: rgba(24, 12, 6, 0.5);
+  --ball-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='none' stroke='%23fff' stroke-opacity='.24' stroke-width='5'%3E%3Ccircle cx='200' cy='200' r='190'/%3E%3Cpath d='M76 52Q188 200 76 348M324 52Q212 200 324 348' stroke-linecap='round'/%3E%3C/svg%3E");
+  --font-display: 'Montserrat', 'Arial Black', Arial, sans-serif;
+  --font-body: 'Rubik', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --tabbar-h: 64px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --band: #E8622A; --on-band: #FFFFFF; --on-band-ink: #2B1209; --on-band-accent: #B2461A;
+    --band-line: rgba(255, 255, 255, 0.45); --band-track: rgba(255, 255, 255, 0.34); --clay: #F07A45;
+    --bg: #121010; --surface: #1D1815; --surface-2: #27201C; --line: #362D27; --ink: #F4EDE8; --muted: #B4A59B;
+    --accent-ink: #FF9466; --btn-bg: #C4501A; --btn-fg: #FFFFFF; --seg-on-bg: #C4501A; --seg-on-fg: #FFFFFF;
+    --board: #2E2019; --on-board: #FFFFFF; --board-soft: rgba(255, 255, 255, 0.66); --board-dim: rgba(255, 255, 255, 0.36); --board-line: rgba(255, 255, 255, 0.12); --board-warn: #F2B957;
+    --zone: #FF9C70; --zone-soft: #3B2216; --ok: #6FCB94; --ok-soft: #17321F;
+    --warn: #F0B54D; --warn-soft: #382A10; --bad: #F2958B; --bad-soft: #3D1B18;
+    --av-bg: #3B2216; --av-fg: #FF9C70; --qr-bg: #FFFFFF; --scrim: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --band: #E8622A; --on-band: #FFFFFF; --on-band-ink: #2B1209; --on-band-accent: #B2461A;
+  --band-line: rgba(255, 255, 255, 0.45); --band-track: rgba(255, 255, 255, 0.34); --clay: #F07A45;
+  --bg: #121010; --surface: #1D1815; --surface-2: #27201C; --line: #362D27; --ink: #F4EDE8; --muted: #B4A59B;
+  --accent-ink: #FF9466; --btn-bg: #C4501A; --btn-fg: #FFFFFF; --seg-on-bg: #C4501A; --seg-on-fg: #FFFFFF;
+  --board: #2E2019; --on-board: #FFFFFF; --board-soft: rgba(255, 255, 255, 0.66); --board-dim: rgba(255, 255, 255, 0.36); --board-line: rgba(255, 255, 255, 0.12); --board-warn: #F2B957;
+  --zone: #FF9C70; --zone-soft: #3B2216; --ok: #6FCB94; --ok-soft: #17321F;
+  --warn: #F0B54D; --warn-soft: #382A10; --bad: #F2958B; --bad-soft: #3D1B18;
+  --av-bg: #3B2216; --av-fg: #FF9C70; --qr-bg: #FFFFFF; --scrim: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.45 var(--font-body); -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 20px);
+}
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
+p { margin: 0; }
+.wrap {
+  max-width: 640px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Brand band */
+.band { background: var(--band) var(--ball-lines) right -230px top -170px / 430px 430px no-repeat; color: var(--on-band); }
+.band .wrap { padding-block: 16px 20px; display: grid; gap: 12px; }
+.band-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { display: inline-grid; justify-items: center; gap: 3px; color: var(--on-band); line-height: 1; }
+.logo-word { font: 800 23px/1 var(--font-display); letter-spacing: 0.01em; display: inline-flex; align-items: center; white-space: nowrap; }
+.logo-ball { width: 0.74em; height: 0.74em; margin: 0 0.035em; flex: none; transform: translateY(-0.01em); }
+.logo-sub { font: 700 9px/1 var(--font-display); letter-spacing: 0.52em; margin-right: -0.52em; text-transform: uppercase; white-space: nowrap; }
+.demo-tag { font: 600 10px/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-band-ink); background: var(--on-band); padding: 4px 6px; border-radius: 6px; }
+.season { font: 800 34px/1 var(--font-display); letter-spacing: -0.01em; text-transform: uppercase; margin: 6px 0 0; text-wrap: balance; }
+.weeks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.weeks span { height: 8px; border-radius: 4px; background: var(--band-track); }
+.weeks span.on { background: var(--on-band); }
+.weeks span.po.on { background: var(--on-band-ink); }
+.week-label { font-size: 14px; font-weight: 600; color: var(--on-band-ink); }
+.icon-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); display: grid; place-items: center; flex: none; }
+.band .icon-btn { border-color: var(--band-line); color: var(--on-band); background: rgba(255, 255, 255, 0.1); }
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn.spin svg { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.persona { display: grid; gap: 6px; padding-top: 4px; border-top: 1px solid var(--band-line); }
+.persona > span { font-size: 12px; font-weight: 500; color: var(--on-band-ink); padding-top: 8px; }
+.persona > p { font-size: 12px; line-height: 1.35; color: var(--on-band-ink); margin: 0; max-width: 46ch; }
+.seg.on-court { background: transparent; border: 1px solid var(--band-line); }
+.seg.on-court button { color: var(--on-band-ink); font: 500 13px/1 var(--font-body); letter-spacing: 0; text-transform: none; }
+.seg.on-court button[aria-pressed="true"] { background: var(--on-band); color: var(--on-band-accent); font-weight: 600; }
+
+/* Content */
+.view { padding-block: 18px 8px; display: grid; gap: 16px; }
+.h { font: 700 14px/1.3 var(--font-display); color: var(--ink); margin: 0; }
+.card { background: var(--surface); border-radius: 20px; overflow: hidden; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 16px 16px 10px; }
+.card-title { font: 800 19px/1.15 var(--font-display); letter-spacing: -0.01em; margin: 0; display: flex; align-items: center; gap: 10px; }
+.sub { font-size: 12px; color: var(--muted); text-align: right; }
+.note-card { padding: 16px; display: grid; gap: 6px; }
+.note-card p:not(.h) { font-size: 14px; }
+.note-card.announce { box-shadow: inset 4px 0 0 var(--clay); }
+.note-card.board { background: var(--board); color: var(--on-board); }
+.note-card.board .h { color: var(--on-board); font-size: 17px; }
+.pad { padding: 0 16px 16px; }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border: 0; border-radius: 999px; padding: 4px; }
+.seg button { border: 0; background: transparent; padding: 11px 4px; border-radius: 999px; font: 700 13px/1 var(--font-display); letter-spacing: 0.01em; color: var(--muted); white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--seg-on-bg); color: var(--seg-on-fg); }
+.seg.sm button { font: 500 13px/1 var(--font-body); letter-spacing: 0; text-transform: none; padding: 9px 4px; }
+.badge { display: inline-block; min-width: 18px; padding: 2px 5px; margin-left: 4px; border-radius: 999px; background: var(--btn-bg); color: var(--btn-fg); font: 600 11px/14px var(--font-body); text-align: center; }
+
+/* Standings */
+.st-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) 22px 22px 40px 30px; align-items: center; gap: 4px; padding: 9px 16px; border: 0; border-top: 1px solid var(--line); background: transparent; width: 100%; text-align: left; color: inherit; }
+.st-row.q { box-shadow: inset 3px 0 0 var(--clay); }
+.st-head { font-size: 12px; color: var(--muted); padding-block: 0 8px; cursor: default; border-top: 0; }
+.st-row.is-me { background: var(--surface-2); }
+.num { text-align: center; font-variant-numeric: tabular-nums; font-size: 14px; }
+.num.pts { font: 800 16px/1 var(--font-display); }
+.rank { width: 22px; height: 22px; display: grid; place-items: center; font: 800 14px/1 var(--font-display); color: var(--muted); }
+.rank.zone { color: var(--accent-ink); }
+.pname { min-width: 0; display: flex; align-items: center; gap: 9px; font-weight: 500; font-size: 14px; }
+.pname > span:not(.av):not(.you) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.av { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--av-bg); color: var(--av-fg); font: 800 11px/1 var(--font-display); }
+.av.me { background: var(--clay); color: #FFFFFF; }
+.av.lg { width: 56px; height: 56px; font-size: 19px; }
+.glet { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--clay); color: #FFFFFF; font: 800 16px/1 var(--font-display); }
+.you { font: 600 10px/1 var(--font-body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--btn-fg); background: var(--btn-bg); padding: 3px 5px; border-radius: 5px; margin-left: 6px; vertical-align: 1px; }
+.legend { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.legend i { display: inline-block; width: 4px; height: 12px; border-radius: 2px; background: var(--clay); margin-right: 6px; vertical-align: -1px; }
+.gm { border-top: 1px solid var(--line); }
+.gm summary { list-style: none; padding: 14px 16px; font-size: 14px; font-weight: 600; color: var(--accent-ink); cursor: pointer; display: flex; justify-content: space-between; }
+.gm summary::-webkit-details-marker { display: none; }
+.gm summary::after { content: '+'; font-weight: 600; }
+.gm[open] summary::after { content: '−'; }
+
+/* Matches: tennis scoreboard */
+.match { padding: 12px 16px 14px; display: grid; gap: 8px; border-top: 1px solid var(--line); }
+.card-head + .match { border-top: 0; }
+.m-meta { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.pill { font: 500 11px/1 var(--font-body); padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.muted { background: var(--surface-2); color: var(--muted); }
+.pill.now { background: var(--zone-soft); color: var(--zone); font-weight: 600; }
+.sb { display: grid; background: var(--board); color: var(--on-board); border-radius: 14px; padding: 4px 12px; }
+.sb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 40px; }
+.sb-row + .sb-row { border-top: 1px solid var(--board-line); }
+.sb-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--board-soft); font-size: 15px; }
+.link { border: 0; background: none; padding: 0; text-align: left; }
+.sb-row.win .sb-name { color: var(--on-board); font-weight: 600; }
+.sb-row.win .sb-name::after { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--clay); margin-left: 8px; vertical-align: 2px; }
+.sb-name.tbd { font-style: italic; }
+.pair-row .sb-name, .place-row .sb-name { color: var(--ink); font-weight: 500; }
+.pair-row .sb-name.tbd, .place-row .sb-name.tbd { color: var(--muted); font-weight: 400; }
+.sb-sets { display: flex; gap: 2px; }
+.sb-set { min-width: 26px; text-align: center; font: 800 19px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--board-dim); }
+.sb-set.w { color: var(--on-board); }
+.sb-set.tb { font-size: 13px; align-self: center; }
+.sb.unconfirmed .sb-set { color: var(--board-warn); }
+.m-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.m-note { font-size: 13px; color: var(--muted); }
+.date { font-variant-numeric: tabular-nums; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 500; font-size: 14px; text-decoration: none; }
+.btn svg { width: 16px; height: 16px; }
+.btn.primary { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-fg); }
+.dark-ui .btn:not(.primary), .dark-ui .copy { background: transparent; border-color: rgba(255, 255, 255, 0.28); color: #FFFFFF; }
+.dark-ui .contact-h, .dark-ui .m-note { color: var(--board-soft); }
+.btn.danger { color: var(--bad); }
+.btn.wide { width: 100%; }
+.btn.sm { min-height: 34px; padding: 0 12px; font-size: 13px; }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 4px 0; color: var(--accent-ink); font-weight: 500; justify-self: start; }
+.back svg { width: 18px; height: 18px; }
+
+/* Player page */
+.hero { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: center; padding: 22px 18px; border-radius: 20px; color: #FFFFFF; background: var(--band) var(--ball-lines) right -90px center / 250px 250px no-repeat; }
+.hero .avatar { width: 72px; height: 72px; background: #FFFFFF; color: var(--btn-bg); border: 0; box-shadow: none; }
+.hero .chip { background: rgba(255, 255, 255, 0.18); border-color: transparent; color: #FFFFFF; }
+.hero .chip.me { background: #FFFFFF; color: var(--on-band-accent); }
+.avatar { width: 68px; height: 68px; border-radius: 50%; background: var(--avatar-bg); color: var(--avatar-fg); display: grid; place-items: center; font: 800 22px/1 var(--font-display); overflow: hidden; border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.p-name { font: 800 25px/1.08 var(--font-display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+.chip.me { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-fg); }
+.about { font-size: 14px; color: var(--muted); max-width: 60ch; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card.stats { background: var(--board); color: var(--on-board); }
+.card.stats .stat { border-color: var(--board-line); }
+.card.stats .stat span { color: var(--board-soft); }
+.stat { padding: 12px 4px; text-align: center; border-left: 1px solid var(--line); display: grid; gap: 2px; }
+.stat:first-child { border-left: 0; }
+.stat b { font: 800 21px/1.15 var(--font-display); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--muted); }
+.demo-note { font-size: 13px; color: var(--warn); background: var(--warn-soft); padding: 10px 12px; border-radius: 10px; }
+
+/* Registration and payment */
+.form-body { padding: 0 14px 14px; display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.field > span { font-weight: 500; }
+.inp { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 10px 12px; font-size: 15px; color: var(--ink); }
+textarea.inp { resize: vertical; line-height: 1.4; }
+.inp:focus { outline: 2px solid var(--clay); outline-offset: 0; border-color: transparent; }
+.hint { font-size: 12px; color: var(--muted); }
+.hint.ok { color: var(--ok); }
+.hint.bad { color: var(--bad); }
+.cats { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cats legend { font-size: 13px; font-weight: 500; color: var(--muted); padding: 0; margin-bottom: 6px; }
+.cat-opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); cursor: pointer; }
+.cat-opt input { margin: 3px 0 0; accent-color: var(--btn-bg); width: 18px; height: 18px; }
+.cat-opt b { font: 800 16px/1.25 var(--font-display); display: block; }
+.cat-opt .cat-desc { font-size: 13px; color: var(--muted); display: block; }
+.cat-opt .cat-left { font-size: 12px; color: var(--ok); display: block; margin-top: 2px; }
+.cat-opt.full { opacity: 0.55; cursor: not-allowed; }
+.cat-opt.full .cat-left { color: var(--bad); }
+.pay-body { padding: 0 14px 14px; display: grid; gap: 14px; }
+.fee { font: 800 32px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.qr-wrap { display: grid; justify-items: center; gap: 8px; }
+.qr { width: 208px; height: 208px; padding: 12px; background: var(--qr-bg); border-radius: 14px; border: 1px solid var(--line); }
+.qr svg { width: 100%; height: 100%; display: block; }
+.qr.own { padding: 8px; background: #fff; }
+.qr.own img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.qr-up { display: grid; gap: 10px; justify-items: start; }
+.qr-up img { width: 168px; height: 168px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
+.qr-up .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.qr-up label.btn { cursor: pointer; }
+.view-bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 12px; padding: 10px 12px; border-radius: 12px; background: #21160F; color: #fff; font-size: 14px; line-height: 1.3; }
+.view-bar .btn { flex: none; }
+.pick-list { display: grid; gap: 8px; padding: 0 16px 16px; }
+.pick-list .btn { justify-content: flex-start; text-align: left; }
+.pay-dl { margin: 0; display: grid; gap: 2px; }
+.pay-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.pay-row dt { font-size: 12px; color: var(--muted); }
+.pay-row dd { margin: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.copy { border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 6px 10px; font-size: 12px; color: var(--accent-ink); }
+
+/* Playoff */
+.pair { padding: 12px 14px; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.card-head + .pair { border-top: 0; }
+.pair-row { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 15px; color: var(--muted); }
+.seed { font: 700 11px/1 var(--font-display); letter-spacing: 0.02em; color: var(--muted); background: var(--surface-2); border-radius: 6px; padding: 4px 0; text-align: center; }
+.seed.zone { background: var(--zone-soft); color: var(--zone); }
+.prog-row { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 10px; padding: 9px 14px; border-top: 1px solid var(--line); font-size: 14px; }
+.prog-time { font: 700 14px/1.35 var(--font-display); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.fd-meta { padding: 0 14px 12px; font-size: 14px; color: var(--muted); display: grid; gap: 2px; }
+.place-row { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; padding: 9px 14px; border-top: 1px solid var(--line); }
+.place-n { font: 800 16px/1 var(--font-display); color: var(--muted); text-align: center; }
+.place-row.top .place-n { color: var(--accent-ink); }
+.sub-h { padding: 10px 14px 6px; border-top: 1px solid var(--line); }
+
+/* Organizer */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.prow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--line); }
+.card-head + .prow { border-top: 0; }
+.prow-main { display: grid; gap: 2px; min-width: 0; }
+.pr-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.pr-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.gtoggle { display: flex; gap: 4px; }
+.gtoggle button { width: 36px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); font: 700 13px/1 var(--font-display); color: var(--muted); }
+.gtoggle button[aria-pressed="true"] { background: var(--seg-on-bg); color: var(--seg-on-fg); border-color: var(--seg-on-bg); }
+.warnbox { background: var(--warn-soft); color: var(--warn); padding: 12px; border-radius: 10px; display: grid; gap: 10px; font-size: 14px; }
+.gen-row { padding: 12px 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.card-head + .gen-row { border-top: 0; }
+.gen-row h3 { font: 800 15px/1.25 var(--font-display); margin: 0; }
+
+/* Home: next match ticket; season results podium */
+.ticket { background: var(--board); color: var(--on-board); border-radius: 22px; padding: 16px; display: grid; gap: 14px; position: relative; overflow: hidden; }
+.ticket::before { content: ''; position: absolute; inset: 0; background: var(--ball-lines) right -110px top -110px / 280px 280px no-repeat; opacity: 0.45; pointer-events: none; }
+.ticket > * { position: relative; }
+.tk-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.tk-title { font: 800 19px/1.15 var(--font-display); margin: 0; }
+.tk-meta { font-size: 13px; color: var(--board-soft); margin-top: 3px; }
+.tk-days { text-align: right; flex: none; }
+.tk-days b { display: block; font: 800 32px/1 var(--font-display); color: var(--clay); font-variant-numeric: tabular-nums; }
+.tk-days span { font-size: 12px; color: var(--board-soft); }
+.tk-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px; text-align: center; }
+.tk-p { display: grid; justify-items: center; gap: 8px; font-weight: 600; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.tk-x { font: 800 15px/56px var(--font-display); color: var(--clay); }
+.ticket .av { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+.ticket .av.me { background: var(--clay); }
+.card.attn { box-shadow: inset 0 0 0 2px var(--clay); }
+.league-lead { font: 400 17px/1.5 var(--font-body); letter-spacing: -0.01em; padding: 0 16px 16px; max-width: 34ch; text-wrap: pretty; }
+.facts.board { background: var(--board); color: var(--on-board); margin: 0 16px 16px; border-radius: 14px; border: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.facts.board .fact { padding: 12px 6px; text-align: center; justify-items: center; border: 0; }
+.facts.board .fact + .fact { border-left: 1px solid var(--board-line); }
+.facts.board .fact b { font: 800 20px/1.1 var(--font-display); }
+.facts.board .fact span { color: var(--board-soft); text-transform: none; letter-spacing: 0; font-size: 11px; line-height: 1.25; }
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; padding: 6px 16px 0; }
+.pod { display: grid; justify-items: center; gap: 6px; text-align: center; border: 0; background: none; padding: 0; color: inherit; min-width: 0; }
+.pod-name { font-size: 13px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.pod-pts { font: 800 15px/1 var(--font-display); color: var(--accent-ink); }
+.pod-block { width: 100%; border-radius: 12px 12px 0 0; display: grid; place-items: center; font: 800 26px/1 var(--font-display); color: #FFFFFF; background: var(--btn-bg); }
+.pod.p1 .pod-block { height: 86px; background: var(--clay); }
+.pod.p2 .pod-block { height: 62px; }
+.pod.p3 .pod-block { height: 46px; }
+.pod.p1 .av { width: 52px; height: 52px; font-size: 17px; }
+
+/* Fee: what the entry fee includes */
+.fee-big { padding: 0 16px 10px; font: 800 30px/1.1 var(--font-display); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.fee-big span { font: 500 14px/1 var(--font-body); color: var(--muted); margin-left: 8px; }
+.fee-lead { padding: 0 16px 14px; font-size: 15px; max-width: 60ch; }
+.incl { list-style: none; margin: 0; padding: 0 16px 4px; display: grid; gap: 12px; }
+.incl li { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; }
+.incl li::before { content: ''; grid-column: 1; grid-row: 1 / span 2; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--clay) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 12px no-repeat; }
+.incl b { grid-column: 2; font-weight: 600; font-size: 15px; line-height: 1.35; }
+.incl span { grid-column: 2; font-size: 13px; color: var(--muted); max-width: 60ch; }
+
+/* Home */
+.league-about { padding: 0 14px 14px; font-size: 15px; max-width: 60ch; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.fact { padding: 12px 14px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.fact:nth-child(n+3) { border-top: 1px solid var(--line); }
+.fact:nth-child(2n) { border-left: 1px solid var(--line); }
+.fact span { font-size: 12px; color: var(--muted); }
+.fact b { font: 800 16px/1.2 var(--font-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cta { padding: 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.steps { padding: 0 14px 14px; display: grid; }
+.step { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; position: relative; padding-bottom: 18px; }
+.step:last-child { padding-bottom: 0; }
+.step::before { content: ''; position: absolute; left: 13px; top: 32px; bottom: 4px; width: 2px; border-radius: 1px; background: var(--line); }
+.step:last-child::before { display: none; }
+.step-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 800 13px/1 var(--font-display); border: 2px solid var(--clay); color: var(--accent-ink); background: var(--surface); }
+.step.now .step-n { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-fg); }
+.step.done .step-n { background: var(--zone-soft); border-color: var(--zone-soft); color: var(--zone); }
+.step-when { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.step h3 { font: 800 16px/1.25 var(--font-display); margin: 3px 0 4px; }
+.step p { font-size: 14px; color: var(--muted); max-width: 60ch; }
+.rules .gm summary { color: var(--ink); }
+.rule-body { padding: 0 14px 14px; display: grid; gap: 6px; }
+.rule-body p, .rule-body li { font-size: 14px; color: var(--muted); max-width: 62ch; }
+.rule-body ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.demo-switch { display: grid; gap: 10px; }
+.demo-switch .seg { background: var(--surface); border-color: var(--line); }
+
+/* Contacts, season results */
+.contact { display: grid; gap: 6px; }
+.contact-h { font-size: 12px; color: var(--muted); }
+.ct-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.copy.phone { font-variant-numeric: tabular-nums; font-size: 13px; padding: 8px 10px; }
+.my-contacts { padding: 14px; display: grid; gap: 10px; }
+.seg.many button { font-size: 11px; letter-spacing: 0; padding-inline: 2px; }
+.rt-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 48px; gap: 8px; align-items: center; padding: 10px 14px; border: 0; border-top: 1px solid var(--line); background: transparent; width: 100%; text-align: left; color: inherit; }
+.rt-row .rt-s { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.rt-row .pts { text-align: right; font: 800 15px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.rt-row.res { grid-template-columns: 26px minmax(0, 1fr); }
+
+/* Rules */
+.rule { padding: 14px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.card-head + .rule { border-top: 0; }
+.rule h3 { font: 800 15px/1.25 var(--font-display); margin: 0; }
+.rule p, .rule li { font-size: 14px; color: var(--muted); max-width: 62ch; }
+.rule ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.pts-grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; color: var(--muted); }
+.pts-grid b { font: 800 15px/1.35 var(--font-display); color: var(--ink); text-align: right; }
+
+.empty { text-align: center; padding: 28px 18px; color: var(--muted); display: grid; gap: 10px; justify-items: center; }
+.empty h2 { font: 800 19px/1.2 var(--font-display); color: var(--ink); margin: 0; text-wrap: balance; }
+.empty p { font-size: 14px; max-width: 42ch; }
+.foot { text-align: center; font-size: 12px; color: var(--muted); }
+.skel { height: 120px; border-radius: 14px; background: linear-gradient(90deg, var(--surface-2), var(--line), var(--surface-2)); background-size: 200% 100%; animation: sk 1.3s ease-in-out infinite; }
+.skel.s { height: 44px; }
+@keyframes sk { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+/* Tab bar */
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.tabbar-in { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 640px; margin: 0 auto; }
+.tab { border: 0; background: transparent; height: var(--tabbar-h); display: grid; justify-items: center; align-content: center; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 500; position: relative; }
+.tab svg { width: 22px; height: 22px; }
+.tab[aria-current="page"] { color: var(--accent-ink); font-weight: 600; }
+.tab-ic { width: 52px; height: 30px; border-radius: 999px; display: grid; place-items: center; }
+.tab[aria-current="page"] .tab-ic { background: var(--zone-soft); }
+.tab .dot { position: absolute; top: 8px; left: calc(50% + 12px); width: 8px; height: 8px; border-radius: 50%; background: var(--btn-bg); }
+
+/* Bottom sheet */
+.overlay { position: fixed; inset: 0; z-index: 40; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; }
+.sheet {
+  background: var(--surface); width: 100%; max-width: 640px; border-radius: 18px 18px 0 0; display: grid; gap: 14px; max-height: 92%; overflow: auto;
+  padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.icon-btn.plain { border-color: var(--line); color: var(--ink); }
+.score-grid { display: grid; grid-template-columns: minmax(0, 1fr) 68px 68px; gap: 8px 10px; align-items: center; }
+.score-grid .colh { font-size: 12px; color: var(--muted); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-grid .lab { font-size: 14px; font-weight: 500; }
+.score-grid input { width: 100%; height: 50px; text-align: center; font: 800 22px/1 var(--font-display); border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.score-grid input:focus { outline: 2px solid var(--clay); outline-offset: 0; border-color: transparent; }
+.row-c { display: contents; }
+.form-msg { font-size: 13px; min-height: 19px; color: var(--muted); }
+.form-msg.err { color: var(--bad); }
+.form-msg.ok { color: var(--ok); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 12px); z-index: 50; background: var(--ink); color: var(--surface); padding: 10px 14px; border-radius: 10px; font-size: 14px; max-width: calc(100% - 32px); width: max-content; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .skel, .icon-btn.spin svg { animation: none; }
+}
+</style>
+
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="band-top">
+      <div class="brand">
+        <span class="logo" role="img" id="logo" aria-label="ProSport League">
+          <span class="logo-word" aria-hidden="true">PR<svg class="logo-ball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="currentColor"/><path d="M19 13 Q47 50 19 87 M81 13 Q53 50 81 87" fill="none" stroke="var(--band)" stroke-width="8" stroke-linecap="round"/></svg>SPORT</span>
+          <span class="logo-sub" id="brand" aria-hidden="true">League</span>
+        </span>
+        <span class="demo-tag" id="demoTag" hidden>демо</span>
+      </div>
+      <button class="icon-btn" id="refreshBtn" data-refresh aria-label="Обновить данные"></button>
+    </div>
+    <h1 class="season" id="season">&nbsp;</h1>
+    <div class="weeks" id="weeks" role="img" aria-label=""></div>
+    <p class="week-label" id="weekLabel">&nbsp;</p>
+    <div class="persona" id="persona" hidden></div>
+  </div>
+</header>
+
+<main class="wrap view" id="view" aria-live="polite"></main>
+
+<nav class="tabbar" aria-label="Разделы">
+  <div class="tabbar-in" id="tabs"></div>
+</nav>
+
+<div class="overlay" id="overlay" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Ссылка на веб-приложение Apps Script. Обычно ее подставляет бот (?api=…).
+     Пока ссылки нет, приложение показывает демо. */
+  var API_URL = '';
+
+  var qs = new URLSearchParams(location.search);
+  var API = (qs.get('api') || API_URL || '').trim();
+  var DEMO = !API;
+  var tg = (window.Telegram && window.Telegram.WebApp) || null;
+  var inTg = !!(tg && tg.initData);
+
+  /* ===== ОБЩАЯ ЛОГИКА: одинаковая в Code.gs и index.html ===== */
+
+  var CATEGORY_ORDER = ['Masters', 'Tour', 'Challenger', 'Satellite'];
+  var GROUPS = ['A', 'B'];
+  var PENDING = 'Ждет подтверждения';
+  var DISPUTE = 'Спор';
+  var CONFIRMED = 'Подтвержден';
+  var NOT_PLAYED = 'Не сыгран';
+  var PAY_WAIT = 'Ждет оплаты';
+  var PAY_CHECK = 'Оплата на проверке';
+  var PAID = 'Оплачено';
+  var CANCELLED = 'Отменена';
+  var PLAYER_STATUSES = [PAY_WAIT, PAY_CHECK, PAID, CANCELLED];
+  var MATCH_STATUSES = [NOT_PLAYED, PENDING, CONFIRMED, DISPUTE];
+  // Плей-офф идет «сетками» по 4 места: 1–4, 5–8, 9–12. В каждой — два полуфинала, потом матчи за места в финальный день.
+  var BRACKETS = [{ base: 1, semi: 'Полуфинал' }, { base: 5, semi: 'Утешительный полуфинал' }, { base: 9, semi: 'Полуфинал за 9 место' }];
+  var SEMI_STAGES = ['Полуфинал', 'Утешительный полуфинал', 'Полуфинал за 9 место'];
+  var FINAL_STAGES = ['Финал', 'За 3 место', 'За 5 место', 'За 7 место', 'За 9 место', 'За 11 место'];
+  var STAGES = ['Группа'].concat(SEMI_STAGES, FINAL_STAGES);
+  var MAX_PLACES = 12;
+  var SETTINGS_KEYS = ['Название', 'Сезон', 'Старт сезона', 'Конец групп', 'Финальный день', 'Место финального дня', 'Программа финального дня',
+    'Объявление', 'О лиге', 'Организатор', 'Регистрация открыта', 'Мест в категории', 'Категории', 'Взнос (Kč)', 'Счет для оплаты', 'Получатель', 'QR для оплаты'];
+  var DEFAULT_CATEGORIES = 'Masters — самый сильный уровень турниров ProSport\nTour — сильные игроки, уверенно играют турниры\nChallenger — средний уровень\nSatellite — начальный уровень, первые турниры';
+  var DEFAULT_ABOUT = 'Любительская лига по одиночному теннису в Праге. Два месяца играешь в своей группе с соперниками своего уровня, в удобное тебе время. Потом плей-офф и финальный день с кубками и призами.';
+  var DEFAULT_FEE = 1800;
+
+  function lower(s) { return String(s || '').toLowerCase(); }
+  function cleanUser(s) { return String(s || '').trim().replace(/^https?:\/\/t\.me\//i, '').replace(/^@/, ''); }
+  function plural(n, one, few, many) {
+    var a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return many;
+    if (b > 1 && b < 5) return few;
+    if (b === 1) return one;
+    return many;
+  }
+
+  // "6:4 3:6 10:8" → сеты, сеты по сторонам, геймы, победитель (1 или 2)
+  function parseScore(str) {
+    if (!str) return null;
+    var parts = String(str).replace(/[–—]/g, '-').match(/\d+\s*[:\-]\s*\d+/g);
+    if (!parts || !parts.length) return null;
+    var sets = parts.map(function (p) {
+      var n = p.split(/\s*[:\-]\s*/);
+      return [parseInt(n[0], 10), parseInt(n[1], 10)];
+    });
+    var won = [0, 0], games = [0, 0];
+    sets.forEach(function (s, i) {
+      var w = s[0] > s[1] ? 0 : (s[1] > s[0] ? 1 : -1);
+      if (w >= 0) won[w]++;
+      var superTb = i === 2 && Math.max(s[0], s[1]) >= 10;
+      if (superTb) { if (w >= 0) games[w] += 1; } // супертай-брейк = 1 гейм
+      else { games[0] += s[0]; games[1] += s[1]; }
+    });
+    var winner = won[0] > won[1] ? 1 : (won[1] > won[0] ? 2 : 0);
+    return { sets: sets, won: won, games: games, winner: winner, deciding: sets.length >= 3 };
+  }
+  function validSet(s) {
+    var a = Math.max(s[0], s[1]), b = Math.min(s[0], s[1]);
+    return (a === 6 && b <= 4) || (a === 7 && (b === 5 || b === 6));
+  }
+  function validSuperTb(s) {
+    var a = Math.max(s[0], s[1]), b = Math.min(s[0], s[1]);
+    return a >= 10 && a - b >= 2 && (a === 10 || a - b === 2);
+  }
+  // Проверка счета. Пустая строка = все верно.
+  function validateSets(sets) {
+    if (!sets || sets.length < 2 || sets.length > 3) return 'Нужно 2 сета, а при 1:1 по сетам еще супертай-брейк';
+    for (var i = 0; i < 2; i++) {
+      if (isNaN(sets[i][0]) || isNaN(sets[i][1])) return 'Заполни счет ' + (i + 1) + '-го сета';
+      if (!validSet(sets[i])) return 'Сет ' + (i + 1) + ': счет должен быть 6:0–6:4, 7:5 или 7:6';
+    }
+    var w1 = sets[0][0] > sets[0][1], w2 = sets[1][0] > sets[1][1];
+    if (sets.length === 2 && w1 !== w2) return 'При 1:1 по сетам нужен супертай-брейк';
+    if (sets.length === 3) {
+      if (w1 === w2) return 'Супертай-брейк играют только при 1:1 по сетам';
+      if (isNaN(sets[2][0]) || isNaN(sets[2][1])) return 'Заполни счет супертай-брейка';
+      if (!validSuperTb(sets[2])) return 'Супертай-брейк: до 10 очков с разницей в 2';
+    }
+    return '';
+  }
+  function scoreText(sets) { return sets.map(function (s) { return s[0] + ':' + s[1]; }).join(' '); }
+  function flipScore(s) {
+    return String(s || '').split(/\s+/).map(function (x) {
+      var p = x.split(':'); return p.length === 2 ? p[1] + ':' + p[0] : x;
+    }).join(' ');
+  }
+
+  // Матч идет в зачет, если счет есть и он не на проверке
+  function isCounted(m) {
+    if (!m || !m.score) return false;
+    if (m.status === PENDING || m.status === DISPUTE) return false;
+    var sc = parseScore(m.score);
+    return !!(sc && sc.winner);
+  }
+  function matchWinner(m) { if (!isCounted(m)) return ''; return parseScore(m.score).winner === 1 ? m.p1 : m.p2; }
+  function matchLoser(m) { if (!isCounted(m)) return ''; return parseScore(m.score).winner === 1 ? m.p2 : m.p1; }
+  function pairKey(a, b) { return a < b ? a + '\u0001' + b : b + '\u0001' + a; }
+
+  // Таблицы групп: очки 3 / 1 / 0, затем личная встреча, разница сетов, разница геймов
+  function computeTables(players, matches) {
+    var map = {}, list = [];
+    players.forEach(function (p) {
+      if (!p.name || !p.category || !p.group) return;
+      var key = p.category + '|' + p.group;
+      if (!map[key]) { map[key] = { category: p.category, group: p.group, rows: [] }; list.push(map[key]); }
+      map[key].rows.push({ name: p.name, played: 0, wins: 0, losses: 0, points: 0, setsW: 0, setsL: 0, gamesW: 0, gamesL: 0, rank: 0 });
+    });
+    var h2h = {};
+    matches.forEach(function (m) {
+      if (m.stage && m.stage !== 'Группа') return;
+      if (!isCounted(m)) return;
+      var t = map[m.category + '|' + m.group];
+      if (!t) return;
+      var a = findRow(t.rows, m.p1), b = findRow(t.rows, m.p2);
+      if (!a || !b) return;
+      var sc = parseScore(m.score);
+      addResult(a, sc, 0);
+      addResult(b, sc, 1);
+      h2h[pairKey(m.p1, m.p2)] = sc.winner === 1 ? m.p1 : m.p2;
+    });
+    list.forEach(function (t) { sortRows(t.rows, h2h); });
+    list.sort(function (x, y) {
+      return catIndex(x.category) - catIndex(y.category) || x.category.localeCompare(y.category) || x.group.localeCompare(y.group);
+    });
+    return list;
+  }
+  function catIndex(c) { var i = CATEGORY_ORDER.indexOf(c); return i < 0 ? 99 : i; }
+  function findRow(rows, name) { for (var i = 0; i < rows.length; i++) if (rows[i].name === name) return rows[i]; return null; }
+  function addResult(r, sc, side) {
+    var other = 1 - side, won = sc.winner === side + 1;
+    r.played++;
+    if (won) r.wins++; else r.losses++;
+    r.points += won ? 3 : (sc.deciding ? 1 : 0);
+    r.setsW += sc.won[side]; r.setsL += sc.won[other];
+    r.gamesW += sc.games[side]; r.gamesL += sc.games[other];
+  }
+  function sortRows(rows, h2h) {
+    rows.sort(function (a, b) {
+      return b.points - a.points ||
+        (b.setsW - b.setsL) - (a.setsW - a.setsL) ||
+        (b.gamesW - b.gamesL) - (a.gamesW - a.gamesL) ||
+        a.name.localeCompare(b.name);
+    });
+    for (var i = 0; i < rows.length;) {
+      var j = i;
+      while (j + 1 < rows.length && rows[j + 1].points === rows[i].points) j++;
+      if (j === i + 1) {
+        var w = h2h[pairKey(rows[i].name, rows[j].name)];
+        if (w === rows[j].name) { var tmp = rows[i]; rows[i] = rows[j]; rows[j] = tmp; }
+      }
+      i = j + 1;
+    }
+    rows.forEach(function (r, k) { r.rank = k + 1; });
+  }
+
+  // Круговая система: туры, в каждом туре пары
+  function roundRobin(names) {
+    var list = names.slice();
+    if (list.length % 2) list.push(null);
+    var n = list.length, rounds = [];
+    for (var r = 0; r < n - 1; r++) {
+      var pairs = [];
+      for (var i = 0; i < n / 2; i++) {
+        var a = list[i], b = list[n - 1 - i];
+        if (a && b) pairs.push(r % 2 ? [b, a] : [a, b]);
+      }
+      rounds.push(pairs);
+      list.splice(1, 0, list.pop());
+    }
+    return rounds;
+  }
+  function addDaysIso(iso, n) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return '';
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + n)).toISOString().slice(0, 10);
+  }
+
+  function daysBetween(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5); }
+  function isIso(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+  function weekday(iso) { return new Date(iso + 'T00:00:00Z').getUTCDay(); } // 0 — воскресенье
+
+  // Даты сезона: старт, конец групп, срок полуфиналов (воскресенье перед финальным днем), финальный день
+  function seasonDates(settings) {
+    var s = settings || {}, start = isIso(s['Старт сезона']) ? s['Старт сезона'] : '';
+    var end = isIso(s['Конец групп']) ? s['Конец групп'] : (start ? addDaysIso(start, 8 * 7 - 1) : '');
+    var fin = isIso(s['Финальный день']) ? s['Финальный день'] : (end ? addDaysIso(end, 13) : '');
+    var semis = fin ? addDaysIso(fin, -((weekday(fin) + 7) % 7 || 7)) : '';
+    if (semis && end && semis <= end) semis = addDaysIso(fin, -1);
+    return { start: start, groupsEnd: end, semisEnd: semis, finalDay: fin };
+  }
+
+  // Сроки туров равномерно между стартом и концом групп, каждый — на ближайшее воскресенье
+  function roundDeadlines(startIso, endIso, rounds) {
+    var span = daysBetween(startIso, endIso), out = [], prev = startIso;
+    for (var r = 1; r <= rounds; r++) {
+      if (r === rounds) { out.push(endIso); break; }
+      var d = addDaysIso(startIso, Math.round(span * r / rounds));
+      var back = weekday(d), fwd = (7 - back) % 7;
+      d = addDaysIso(d, back <= fwd ? -back : fwd);
+      if (daysBetween(prev, d) < 6) d = addDaysIso(prev, 7);
+      if (d > endIso) d = endIso;
+      out.push(d); prev = d;
+    }
+    return out;
+  }
+
+  /* --- Игроки, категории, оплата --- */
+
+  function live(list) { return (list || []).filter(function (x) { return !x._deleted; }); }
+  function activePlayers(data) { return live(data.players).filter(function (p) { return p.status !== CANCELLED; }); }
+  function playerByName(data, name) {
+    if (!name) return null;
+    var ps = live(data.players);
+    for (var i = 0; i < ps.length; i++) if (ps[i].name === name) return ps[i];
+    return null;
+  }
+  function orgUsernames(settings) {
+    return String((settings || {})['Организатор'] || '').split(/[\s,;]+/).map(cleanUser).filter(Boolean).map(lower);
+  }
+  function isOrganizer(data, user) {
+    return !!(user && user.username && orgUsernames(data.settings).indexOf(lower(user.username)) >= 0);
+  }
+  function findPlayerFor(data, user) {
+    if (!user) return null;
+    var ps = live(data.players), id = String(user.id || ''), un = lower(user.username), i;
+    if (id) for (i = 0; i < ps.length; i++) if (ps[i].tgId && String(ps[i].tgId) === id) return ps[i];
+    if (un) for (i = 0; i < ps.length; i++) if (ps[i].telegram && lower(cleanUser(ps[i].telegram)) === un) return ps[i];
+    return null;
+  }
+  function parseCategories(text) {
+    var src = String(text || '').trim() || DEFAULT_CATEGORIES;
+    return src.split(/\n+/).map(function (line) {
+      var m = line.match(/^\s*([^—–:\-]+?)\s*(?:[—–:\-]\s*(.*))?$/);
+      return m ? { name: m[1].trim(), desc: (m[2] || '').trim() } : null;
+    }).filter(function (c) { return c && c.name; });
+  }
+  function regOpen(settings) { return /^(да|yes|1|true|открыта|open)$/i.test(String((settings || {})['Регистрация открыта'] || '').trim()); }
+  function placesLimit(settings) { return parseInt((settings || {})['Мест в категории'], 10) || 0; }
+  function spotsLeft(data, cat) {
+    var lim = placesLimit(data.settings);
+    if (!lim) return 99;
+    var n = activePlayers(data).filter(function (p) { return p.category === cat; }).length;
+    return Math.max(0, lim - n);
+  }
+  function feeAmount(settings) {
+    if (!settings || settings['Взнос (Kč)'] === undefined || settings['Взнос (Kč)'] === '') return DEFAULT_FEE;
+    var v = parseFloat(String((settings || {})['Взнос (Kč)'] || '').replace(/\s/g, '').replace(',', '.'));
+    return isNaN(v) ? 0 : v;
+  }
+  // Номер счета («19-2000145399/0800») или IBAN → IBAN для QR-платежа
+  function czIban(input) {
+    var s = String(input || '').replace(/\s+/g, '').toUpperCase();
+    if (/^CZ\d{22}$/.test(s)) return s;
+    var m = s.match(/^(?:(\d{1,6})-)?(\d{2,10})\/(\d{4})$/);
+    if (!m) return '';
+    var bban = m[3] + ('000000' + (m[1] || '')).slice(-6) + ('0000000000' + m[2]).slice(-10);
+    var num = bban + '123500', rem = 0;
+    for (var i = 0; i < num.length; i++) rem = (rem * 10 + (+num.charAt(i))) % 97;
+    return 'CZ' + ('0' + (98 - rem)).slice(-2) + bban;
+  }
+  // Чешский QR-платеж (SPAYD), его понимают приложения всех банков в Чехии
+  function spayd(account, amount, vs, msg) {
+    var iban = czIban(account);
+    if (!iban) return '';
+    var s = 'SPD*1.0*ACC:' + iban;
+    if (amount > 0) s += '*AM:' + amount.toFixed(2);
+    s += '*CC:CZK';
+    if (vs) s += '*X-VS:' + String(vs).replace(/\D/g, '').slice(0, 10);
+    if (msg) s += '*MSG:' + String(msg).replace(/\*/g, '').slice(0, 60);
+    return s;
+  }
+  function nextNo(data) {
+    var n = 100;
+    (data.players || []).forEach(function (p) { var v = parseInt(p.no, 10); if (v > n) n = v; });
+    return n + 1;
+  }
+  function nextMatchId(data) {
+    var n = 0;
+    (data.matches || []).forEach(function (m) { var r = String(m.id || '').match(/^M(\d+)$/); if (r) n = Math.max(n, parseInt(r[1], 10)); });
+    return 'M' + ('00' + (n + 1)).slice(-3);
+  }
+  function addMatch(data, m) {
+    m.id = nextMatchId(data);
+    m.score = ''; m.by = ''; m.date = ''; m.note = '';
+    m.status = NOT_PLAYED;
+    m._new = true;
+    data.matches.push(m);
+    return m;
+  }
+
+  /* --- Контакты: телефон видят только соперники и организатор --- */
+
+  function normPhone(s) {
+    var raw = String(s || '').trim();
+    var digits = raw.replace(/\D/g, '');
+    if (digits.length < 9 || digits.length > 15) return '';
+    if (/^00/.test(digits)) digits = digits.slice(2);
+    else if (raw.charAt(0) !== '+' && digits.length === 9) digits = '420' + digits; // чешский номер без кода страны
+    return '+' + digits;
+  }
+  function opponentsOf(data, name) {
+    var me = playerByName(data, name), out = [];
+    var add = function (n) { if (n && n !== name && out.indexOf(n) < 0) out.push(n); };
+    if (me && me.category && me.group) {
+      activePlayers(data).forEach(function (p) { if (p.category === me.category && p.group === me.group) add(p.name); });
+    }
+    live(data.matches).forEach(function (m) {
+      if (m.p1 === name) add(m.p2);
+      if (m.p2 === name) add(m.p1);
+    });
+    return out;
+  }
+  function contactsFor(data, me, admin) {
+    var names = admin ? activePlayers(data).map(function (p) { return p.name; }) : me ? opponentsOf(data, me.name).concat([me.name]) : [];
+    var out = {};
+    names.forEach(function (n) {
+      var p = playerByName(data, n);
+      if (p && (p.phone || p.telegram)) out[n] = { phone: p.phone || '', telegram: cleanUser(p.telegram) };
+    });
+    return out;
+  }
+  function contactLine(p) {
+    var bits = [];
+    if (p.telegram) bits.push('@' + cleanUser(p.telegram));
+    if (p.phone) bits.push(p.phone);
+    return bits.length ? bits.join(', ') : 'контактов нет, спроси у организатора';
+  }
+
+  /* --- Итоги сезона: итоговое место в своем уровне, без очков --- */
+
+  function placeStage(q) { return q === 1 ? 'Финал' : 'За ' + q + ' место'; }
+  function stagePlace(stage) { if (stage === 'Финал') return 1; var m = String(stage || '').match(/^За (\d+) место$/); return m ? +m[1] : 0; }
+  function seasonPlaces(matches, cat) {
+    var places = [], done = 0, total = 0;
+    for (var i = 0; i < MAX_PLACES; i++) places.push(null);
+    live(matches).forEach(function (m) {
+      var q = stagePlace(m.stage);
+      if (m.category !== cat || !q) return;
+      total++;
+      if (isCounted(m)) { places[q - 1] = matchWinner(m); places[q] = matchLoser(m); done++; }
+    });
+    return { places: places, done: done, total: total };
+  }
+  // Итоги прошлых сезонов в уровне, новые сверху: [{ season, places: [{ place, name }] }]
+  function seasonResults(rating, cat) {
+    var by = {}, order = [];
+    live(rating || []).forEach(function (r) {
+      if (r.category !== cat || !r.name) return;
+      if (!by[r.season]) { by[r.season] = []; order.push(r.season); }
+      by[r.season].push({ place: parseInt(r.place, 10) || 99, name: r.name });
+    });
+    return order.reverse().map(function (s) {
+      return { season: s, places: by[s].sort(function (a, b) { return a.place - b.place; }) };
+    });
+  }
+  // Призовые места игрока во всех уровнях, новые сверху: [{ season, category, place }]
+  function medalsOf(rating, name) {
+    return live(rating || []).filter(function (r) { return r.name === name && (parseInt(r.place, 10) || 99) <= 3; })
+      .map(function (r) { return { season: r.season, category: r.category, place: parseInt(r.place, 10) }; }).reverse();
+  }
+
+  /* --- Расписание и плей-офф --- */
+
+  function planGroupMatches(players, startIso, endIso) {
+    var groups = {}, keys = [], out = [];
+    players.forEach(function (p) {
+      if (!p.name || !p.category || !p.group) return;
+      var k = p.category + '|' + p.group;
+      if (!groups[k]) { groups[k] = { category: p.category, group: p.group, names: [] }; keys.push(k); }
+      groups[k].names.push(p.name);
+    });
+    keys.sort(function (a, b) {
+      var x = groups[a], y = groups[b];
+      return catIndex(x.category) - catIndex(y.category) || x.category.localeCompare(y.category) || x.group.localeCompare(y.group);
+    });
+    keys.forEach(function (k) {
+      var g = groups[k], rounds = roundRobin(g.names), dl = roundDeadlines(startIso, endIso, rounds.length);
+      rounds.forEach(function (pairs, r) {
+        pairs.forEach(function (pr) {
+          out.push({ category: g.category, group: g.group, stage: 'Группа', tour: String(r + 1), deadline: dl[r], p1: pr[0], p2: pr[1] });
+        });
+      });
+    });
+    return out;
+  }
+
+  // Кто с кем играет в плей-офф. Одна группа: 1–4 и 2–3 (дальше 5–8 и 6–7…). Две группы: A1–B2 и B1–A2 (дальше A3–B4 и B3–A4…).
+  // Если для полуфиналов сетки не хватает игроков, но есть пара на одно место — она сразу играет матч за это место в финальный день.
+  function bracketPlan(groups) {
+    var out = [];
+    var nm = function (t, rank) { return t && t.rows[rank - 1] ? t.rows[rank - 1].name : ''; };
+    BRACKETS.forEach(function (b, k) {
+      if (groups.length === 1) {
+        var T = groups[0], n = T.rows.length, r = b.base;
+        if (n >= r + 3) out.push({ bracket: b, semis: [[nm(T, r), nm(T, r + 3)], [nm(T, r + 1), nm(T, r + 2)]] });
+        else if (n >= r + 1) out.push({ bracket: b, direct: [nm(T, r), nm(T, r + 1)] });
+      } else if (groups.length === 2) {
+        var A = groups[0], B = groups[1], r1 = 2 * k + 1, r2 = r1 + 1;
+        var la = A.rows.length, lb = B.rows.length;
+        if (la >= r2 && lb >= r2) out.push({ bracket: b, semis: [[nm(A, r1), nm(B, r2)], [nm(B, r1), nm(A, r2)]] });
+        else if (la >= r1 && lb >= r1) out.push({ bracket: b, direct: [nm(A, r1), nm(B, r1)] });
+      }
+    });
+    return out;
+  }
+  function planSemis(tables, deadline) {
+    var out = [], skipped = [], cats = [];
+    tables.forEach(function (t) { if (cats.indexOf(t.category) < 0) cats.push(t.category); });
+    cats.forEach(function (cat) {
+      var gs = tables.filter(function (t) { return t.category === cat; });
+      if (gs.length > 2) { skipped.push(cat); return; }
+      bracketPlan(gs).forEach(function (x) {
+        if (!x.semis) return;
+        x.semis.forEach(function (pr, i) {
+          out.push({ category: cat, group: '', stage: x.bracket.semi, tour: String(i + 1), deadline: deadline || '', p1: pr[0], p2: pr[1] });
+        });
+      });
+    });
+    return { matches: out, skipped: skipped };
+  }
+  function planFinals(matches, tables, finalIso) {
+    var out = [], missing = 0, cats = [];
+    tables.forEach(function (t) { if (cats.indexOf(t.category) < 0) cats.push(t.category); });
+    cats.forEach(function (cat) {
+      var gs = tables.filter(function (t) { return t.category === cat; });
+      if (gs.length > 2) return;
+      var add = function (q, p1, p2) { out.push({ category: cat, group: '', stage: placeStage(q), tour: '', deadline: finalIso || '', p1: p1 || '', p2: p2 || '' }); };
+      bracketPlan(gs).forEach(function (x) {
+        var base = x.bracket.base;
+        if (x.direct) { add(base, x.direct[0], x.direct[1]); return; }
+        var sf = matches.filter(function (m) { return m.category === cat && m.stage === x.bracket.semi; })
+          .sort(function (a, b) { return String(a.tour).localeCompare(String(b.tour)); });
+        if (sf.length !== 2) return;
+        sf.forEach(function (m) { if (!isCounted(m)) missing++; });
+        add(base + 2, matchLoser(sf[0]), matchLoser(sf[1]));
+        add(base, matchWinner(sf[0]), matchWinner(sf[1]));
+      });
+    });
+    out.sort(function (a, b) { return catIndex(a.category) - catIndex(b.category) || stagePlace(b.stage) - stagePlace(a.stage); });
+    return { matches: out, missing: missing };
+  }
+
+  function generate(data, kind, force) {
+    var ms = live(data.matches);
+    var drop = function (pred) { ms.forEach(function (m) { if (pred(m)) m._deleted = true; }); };
+    var isGroup = function (m) { return m.stage === 'Группа'; };
+    var isSemi = function (m) { return SEMI_STAGES.indexOf(m.stage) >= 0; };
+    var isFinal = function (m) { return FINAL_STAGES.indexOf(m.stage) >= 0; };
+    var warn = [];
+    if (kind === 'groups') {
+      var sd = seasonDates(data.settings), start = sd.start;
+      if (!start) return { ok: false, error: 'Укажи дату старта сезона' };
+      if (daysBetween(start, sd.groupsEnd) < 14) return { ok: false, error: 'Конец групп должен быть хотя бы через две недели после старта' };
+      var ps = activePlayers(data).filter(function (p) { return p.category && p.group; });
+      if (!ps.length) return { ok: false, error: 'Сначала распредели игроков по группам' };
+      var old = ms.filter(isGroup).length;
+      var unpaid = ps.filter(function (p) { return p.status !== PAID; }).length;
+      if (old) warn.push('Текущее расписание групп (' + old + ' ' + plural(old, 'матч', 'матча', 'матчей') + ') удалится вместе со счетами.');
+      if (unpaid) warn.push('В группах есть игроки без подтвержденной оплаты: ' + unpaid + '.');
+      if (warn.length && !force) return { ok: false, confirm: warn.join(' ') + ' Продолжить?' };
+      drop(isGroup);
+      var plan = planGroupMatches(ps, start, sd.groupsEnd);
+      plan.forEach(function (m) { addMatch(data, m); });
+      var notes = [];
+      ps.forEach(function (p) {
+        if (!p.tgId) return;
+        var mates = ps.filter(function (q) { return q !== p && q.category === p.category && q.group === p.group; });
+        if (!mates.length) return;
+        notes.push({ to: p.tgId, text: '📅 Расписание готово! ' + p.category + ', группа ' + p.group + '.\nТвои соперники и их контакты:\n' +
+          mates.map(function (q) { return '• ' + q.name + ': ' + contactLine(q); }).join('\n') +
+          '\n\nДоговаривайтесь о времени и корте сами. Сроки туров есть в приложении.' });
+      });
+      return { ok: true, message: 'Создано матчей групп: ' + plan.length, notify: notes };
+    }
+    if (kind === 'semis') {
+      if (!ms.some(isGroup)) return { ok: false, error: 'Сначала создай расписание групп' };
+      var left = ms.filter(function (m) { return isGroup(m) && !isCounted(m); }).length;
+      if (left) warn.push('Не сыграно матчей групп: ' + left + '. Пары составятся по текущей таблице.');
+      if (ms.some(isSemi)) warn.push('Текущие полуфиналы удалятся.');
+      if (warn.length && !force) return { ok: false, confirm: warn.join(' ') + ' Продолжить?' };
+      drop(isSemi);
+      var p2 = planSemis(computeTables(activePlayers(data), live(data.matches)), seasonDates(data.settings).semisEnd);
+      p2.matches.forEach(function (m) { addMatch(data, m); });
+      var notes2 = [];
+      p2.matches.forEach(function (m) {
+        [[m.p1, m.p2], [m.p2, m.p1]].forEach(function (x) {
+          var a = playerByName(data, x[0]), b = playerByName(data, x[1]);
+          if (a && a.tgId && b) notes2.push({ to: a.tgId, text: '🏆 ' + m.stage + ', ' + m.category + '. Соперник: ' + b.name + ' (' + contactLine(b) + ').' + (m.deadline ? '\nСыграть нужно до ' + m.deadline.split('-').reverse().join('.') + '.' : '') });
+        });
+      });
+      return { ok: true, message: 'Создано матчей плей-офф: ' + p2.matches.length + (p2.skipped.length ? '. Пропущены уровни, где больше двух групп: ' + p2.skipped.join(', ') : ''), notify: notes2 };
+    }
+    if (kind === 'final') {
+      if (!ms.some(isSemi)) return { ok: false, error: 'Сначала создай полуфиналы' };
+      var p3 = planFinals(ms.filter(function (m) { return !isFinal(m); }), computeTables(activePlayers(data), ms), seasonDates(data.settings).finalDay);
+      if (!p3.matches.length) return { ok: false, error: 'Сначала создай полуфиналы' };
+      if (p3.missing) warn.push('Без счета полуфиналов: ' + p3.missing + '. Этих игроков можно будет вписать позже.');
+      if (ms.some(isFinal)) warn.push('Текущие матчи финального дня удалятся.');
+      if (warn.length && !force) return { ok: false, confirm: warn.join(' ') + ' Продолжить?' };
+      drop(isFinal);
+      p3.matches.forEach(function (m) { addMatch(data, m); });
+      return { ok: true, message: 'Матчи финального дня созданы: ' + p3.matches.length };
+    }
+    if (kind === 'rating') {
+      var season = String(data.settings['Сезон'] || '').trim();
+      if (!season) return { ok: false, error: 'Укажи название сезона в настройках' };
+      var cats = [];
+      ms.forEach(function (m) { if (isFinal(m) && cats.indexOf(m.category) < 0) cats.push(m.category); });
+      if (!cats.length) return { ok: false, error: 'Сначала создай и сыграй матчи финального дня' };
+      var rows = [], incomplete = [];
+      cats.forEach(function (cat) {
+        var sp = seasonPlaces(ms, cat);
+        if (sp.done < sp.total) incomplete.push(cat);
+        var placed = sp.places.filter(Boolean), next = 0;
+        sp.places.forEach(function (name, i) { if (name) next = i + 1; });
+        if (sp.done === sp.total) {
+          // кто не играл в финальный день (лишний в нечетной группе), занимает следующие места по таблице группы
+          computeTables(activePlayers(data), ms).filter(function (t) { return t.category === cat; }).forEach(function (t) {
+            t.rows.forEach(function (r) { if (placed.indexOf(r.name) < 0 && next < MAX_PLACES) { sp.places[next++] = r.name; placed.push(r.name); } });
+          });
+        }
+        sp.places.forEach(function (name, i) {
+          if (name) rows.push({ season: season, category: cat, place: String(i + 1), name: name, points: '' });
+        });
+      });
+      if (!rows.length) return { ok: false, error: 'В финальном дне еще нет подтвержденных счетов' };
+      data.rating = data.rating || [];
+      var had = live(data.rating).filter(function (r) { return r.season === season; });
+      if (incomplete.length) warn.push('Не все матчи финального дня сыграны: ' + incomplete.join(', ') + '. Запишутся только те места, которые уже известны.');
+      if (had.length) warn.push('Итоги сезона «' + season + '» уже записаны, они пересчитаются.');
+      if (warn.length && !force) return { ok: false, confirm: warn.join(' ') + ' Продолжить?' };
+      had.forEach(function (r) { r._deleted = true; });
+      var notes3 = [];
+      rows.forEach(function (r) {
+        r._new = true; data.rating.push(r);
+        var p = playerByName(data, r.name);
+        if (p && p.tgId && !had.some(function (h) { return h.name === r.name && h.place === r.place; })) {
+          notes3.push({ to: p.tgId, text: r.place === '1' ? '🏆 Сезон «' + season + '» завершен! Ты чемпион ' + r.category + '. Поздравляем!' : '🎾 Сезон «' + season + '» завершен! Твое место в ' + r.category + ': ' + r.place + '-е.' });
+        }
+      });
+      return { ok: true, message: 'Итоги сезона записаны: ' + rows.length + ' ' + plural(rows.length, 'игрок', 'игрока', 'игроков'), notify: notes3 };
+    }
+    return { ok: false, error: 'Неизвестное действие' };
+  }
+
+  function broadcastList(data, audience) {
+    return activePlayers(data).filter(function (p) {
+      if (!p.tgId) return false;
+      if (audience === 'paid') return p.status === PAID;
+      if (audience === 'unpaid') return p.status === PAY_WAIT;
+      return true;
+    });
+  }
+
+  /* --- Все действия игроков и организатора. Сервер потом сохраняет изменения в таблицу. --- */
+
+  function handleAction(data, user, body, today) {
+    var out = { res: { ok: false, error: 'Неизвестное действие' }, notify: [] };
+    function fail(msg) { out.res = { ok: false, error: msg }; return out; }
+    function ok(extra) { out.res = { ok: true }; if (extra) for (var k in extra) out.res[k] = extra[k]; return out; }
+    function touch(o) { o._dirty = true; }
+    if (!user || !user.id) return fail('Открой приложение через бота в Telegram');
+    var a = body.action;
+    var me = findPlayerFor(data, user);
+    var admin = isOrganizer(data, user);
+    if (me) {
+      if (!me.tgId) { me.tgId = String(user.id); touch(me); }
+      else if (String(me.tgId) === String(user.id) && user.username && lower(cleanUser(me.telegram)) !== lower(user.username)) { me.telegram = user.username; touch(me); }
+    }
+
+    if (a === 'link') return ok({ player: me ? me.name : '', admin: admin });
+
+    if (a === 'register') {
+      if (me) return fail(me.status === CANCELLED ? 'Твоя регистрация отменена. Напиши организатору.' : 'Ты уже в списке игроков');
+      if (!regOpen(data.settings)) return fail('Регистрация сейчас закрыта');
+      var name = String(body.name || '').replace(/\s+/g, ' ').trim();
+      if (name.length < 3 || name.length > 60) return fail('Напиши имя и фамилию');
+      if (live(data.players).some(function (p) { return lower(p.name) === lower(name); })) return fail('Игрок с таким именем уже есть. Добавь к имени инициал или второе имя.');
+      var cat = String(body.category || '');
+      var cats = parseCategories(data.settings['Категории']).map(function (c) { return c.name; });
+      if (cats.indexOf(cat) < 0) return fail('Выбери категорию');
+      if (spotsLeft(data, cat) <= 0) return fail('В категории ' + cat + ' мест не осталось');
+      var phone = normPhone(body.phone);
+      if (!phone) return fail('Укажи телефон: по нему с тобой свяжутся соперники');
+      var np = {
+        no: String(nextNo(data)), name: name, telegram: user.username || '', phone: phone, category: cat, group: '',
+        ntrp: String(body.ntrp || '').slice(0, 10), status: PAY_WAIT, regDate: today, photo: '',
+        about: String(body.about || '').trim().slice(0, 300), tgId: String(user.id), _new: true
+      };
+      data.players.push(np);
+      out.notify.push({ to: 'admins', text: '🆕 Новая регистрация: ' + name + ', ' + cat + (np.ntrp ? ', NTRP ' + np.ntrp : '') + '. Вариабельный символ: ' + np.no + '.' });
+      return ok({ player: name });
+    }
+
+    if (a === 'contacts') return ok({ contacts: contactsFor(data, me, admin) });
+
+    if (a === 'setPhone') {
+      if (!me) return fail('Тебя нет в списке игроков');
+      var ph = normPhone(body.phone);
+      if (!ph) return fail('Проверь номер телефона');
+      me.phone = ph; touch(me);
+      return ok({ phone: ph });
+    }
+
+    if (a === 'paid') {
+      if (!me) return fail('Сначала зарегистрируйся');
+      if (me.status !== PAY_WAIT) return fail('Оплата уже отмечена');
+      me.status = PAY_CHECK; touch(me);
+      out.notify.push({ to: 'admins', text: '💳 ' + me.name + ' сообщает об оплате взноса. Вариабельный символ: ' + me.no + '. Проверь выписку и подтверди оплату во вкладке «Управление».' });
+      return ok();
+    }
+
+    var m = null;
+    if (body.matchId) {
+      var all = live(data.matches);
+      for (var i = 0; i < all.length; i++) if (all[i].id === body.matchId) m = all[i];
+      if (!m) return fail('Матч не найден. Обнови страницу.');
+    }
+    var sc, err;
+
+    if (a === 'submit' || a === 'confirm' || a === 'dispute') {
+      if (!me) return fail('Тебя нет в списке игроков');
+      if (!m) return fail('Матч не найден');
+      if (m.p1 !== me.name && m.p2 !== me.name) return fail('Это не твой матч');
+      var opp = playerByName(data, m.p1 === me.name ? m.p2 : m.p1);
+      if (a === 'submit') {
+        if (!m.p1 || !m.p2) return fail('У матча еще нет второго игрока');
+        if (m.status === CONFIRMED) return fail('Счет уже подтвержден. Если нужно исправить, напиши организатору.');
+        sc = parseScore(body.score);
+        err = sc ? validateSets(sc.sets) : 'Не удалось прочитать счет';
+        if (err) return fail(err);
+        m.score = scoreText(sc.sets); m.status = PENDING; m.by = me.name;
+        if (!m.date) m.date = today;
+        touch(m);
+        if (opp && opp.tgId) {
+          var forOpp = opp.name === m.p1 ? m.score : flipScore(m.score);
+          out.notify.push({ to: opp.tgId, text: '🎾 Соперник внес счет вашего матча (' + me.name + '): ' + forOpp + ', твои геймы первыми.\nОткрой лигу и подтверди счет или оспорь его.' });
+        }
+        return ok();
+      }
+      if (m.status !== PENDING) return fail('Этот счет не ждет подтверждения');
+      if (m.by === me.name) return fail('Подтвердить счет должен соперник');
+      if (a === 'confirm') { m.status = CONFIRMED; touch(m); return ok(); }
+      m.status = DISPUTE; touch(m);
+      out.notify.push({ to: 'admins', text: '⚠️ Спор по счету: ' + m.p1 + ' — ' + m.p2 + ', ' + m.score + '. Оспорил(а): ' + me.name + '. Реши спор во вкладке «Управление».' });
+      return ok();
+    }
+
+    if (!admin) return fail('Это действие доступно только организатору');
+
+    if (a === 'adminScore') {
+      if (!m) return fail('Матч не найден');
+      if (!m.p1 || !m.p2) return fail('Сначала укажи обоих игроков');
+      sc = parseScore(body.score);
+      err = sc ? validateSets(sc.sets) : 'Не удалось прочитать счет';
+      if (err) return fail(err);
+      m.score = scoreText(sc.sets); m.status = CONFIRMED; m.by = 'Организатор';
+      if (!m.date) m.date = today;
+      if (typeof body.note === 'string') m.note = body.note.trim().slice(0, 200);
+      touch(m);
+      return ok();
+    }
+    if (a === 'adminAccept') {
+      if (!m || !m.score) return fail('У матча нет счета');
+      m.status = CONFIRMED; touch(m);
+      return ok();
+    }
+    if (a === 'adminReset') {
+      if (!m) return fail('Матч не найден');
+      m.score = ''; m.status = NOT_PLAYED; m.by = ''; m.date = ''; touch(m);
+      return ok();
+    }
+    if (a === 'adminMatch') {
+      if (!m) return fail('Матч не найден');
+      var p1 = String(body.p1 || ''), p2 = String(body.p2 || ''), dl = String(body.deadline || '');
+      if ((p1 && !playerByName(data, p1)) || (p2 && !playerByName(data, p2))) return fail('Такого игрока нет');
+      if (p1 && p1 === p2) return fail('Игроки должны быть разными');
+      if (dl && !/^\d{4}-\d{2}-\d{2}$/.test(dl)) return fail('Неверная дата');
+      m.p1 = p1; m.p2 = p2; m.deadline = dl;
+      if (typeof body.note === 'string') m.note = body.note.trim().slice(0, 200);
+      touch(m);
+      return ok();
+    }
+    if (a === 'savePlayer') {
+      var f = body.player || {};
+      var target = f.original ? playerByName(data, f.original) : null;
+      if (f.original && !target) return fail('Игрок не найден. Обнови страницу.');
+      var newName = f.name !== undefined ? String(f.name).replace(/\s+/g, ' ').trim() : (target ? target.name : '');
+      if (newName.length < 2) return fail('Укажи имя игрока');
+      if (live(data.players).some(function (p) { return p !== target && lower(p.name) === lower(newName); })) return fail('Игрок с таким именем уже есть');
+      if (f.status !== undefined && PLAYER_STATUSES.indexOf(f.status) < 0) return fail('Неизвестный статус');
+      var wasPaid = !!(target && target.status === PAID);
+      if (!target) {
+        target = { no: String(nextNo(data)), name: newName, telegram: '', phone: '', category: '', group: '', ntrp: '', status: PAID, regDate: today, photo: '', about: '', tgId: '', _new: true };
+        data.players.push(target);
+        wasPaid = true;
+      } else if (target.name !== newName) {
+        live(data.matches).forEach(function (mm) {
+          var ch = false;
+          if (mm.p1 === target.name) { mm.p1 = newName; ch = true; }
+          if (mm.p2 === target.name) { mm.p2 = newName; ch = true; }
+          if (mm.by === target.name) { mm.by = newName; ch = true; }
+          if (ch) touch(mm);
+        });
+        live(data.rating || []).forEach(function (r) { if (r.name === target.name) { r.name = newName; touch(r); } });
+      }
+      target.name = newName;
+      ['category', 'group', 'ntrp', 'status', 'photo', 'about'].forEach(function (k) { if (f[k] !== undefined) target[k] = String(f[k]).trim(); });
+      if (f.telegram !== undefined) target.telegram = cleanUser(f.telegram);
+      if (f.phone !== undefined) {
+        var fp = String(f.phone).trim();
+        if (fp && !normPhone(fp)) return fail('Проверь номер телефона');
+        target.phone = fp ? normPhone(fp) : '';
+      }
+      touch(target);
+      if (!wasPaid && target.status === PAID && target.tgId) {
+        out.notify.push({ to: target.tgId, text: '✅ Оплата получена, ты в ' + (data.settings['Название'] || 'ProSport League') + '! Перед стартом организатор распределит игроков по группам, и бот пришлет расписание и контакты соперников.' });
+      }
+      return ok({ player: newName });
+    }
+    if (a === 'saveSettings') {
+      var s = body.settings || {}, k2;
+      for (k2 in s) {
+        if (SETTINGS_KEYS.indexOf(k2) < 0) continue;
+        var v = String(s[k2] == null ? '' : s[k2]).trim();
+        if ((k2 === 'Старт сезона' || k2 === 'Конец групп' || k2 === 'Финальный день') && v && !isIso(v)) return fail('Неверная дата: ' + k2);
+        if (k2 === 'QR для оплаты' && v && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)) return fail('QR-код должен быть картинкой PNG или JPG');
+        if (k2 === 'QR для оплаты' && v.length > 45000) return fail('Картинка QR-кода слишком большая');
+      }
+      data._settingsDirty = data._settingsDirty || {};
+      for (k2 in s) {
+        if (SETTINGS_KEYS.indexOf(k2) < 0) continue;
+        data.settings[k2] = String(s[k2] == null ? '' : s[k2]).trim();
+        data._settingsDirty[k2] = true;
+      }
+      return ok();
+    }
+    if (a === 'generate') {
+      var g = generate(data, body.kind, !!body.force);
+      if (g.notify) { out.notify = out.notify.concat(g.notify); delete g.notify; }
+      out.res = g;
+      return out;
+    }
+    if (a === 'broadcast') {
+      var text = String(body.text || '').trim();
+      if (!text) return fail('Напиши текст сообщения');
+      if (text.length > 3500) return fail('Сообщение слишком длинное');
+      var to = broadcastList(data, body.audience);
+      to.forEach(function (p) { out.notify.push({ to: p.tgId, text: text }); });
+      return ok({ sent: to.length });
+    }
+    return out;
+  }
+
+  /* ===== КОНЕЦ ОБЩЕЙ ЛОГИКИ ===== */
+
+  /* ================= ПРИЛОЖЕНИЕ ================= */
+
+  var STAGE_ORDER = ['Группа', 'Полуфинал', 'Утешительный полуфинал', 'Полуфинал за 9 место', 'За 11 место', 'За 9 место', 'За 7 место', 'За 5 место', 'За 3 место', 'Финал'];
+  var DAY = 864e5;
+  var NTRP = ['2.0', '2.5', '3.0', '3.5', '4.0', '4.5', '5.0'];
+  var DEMO_USERS = {
+    admin: { id: 7007, username: 'prosport_admin', first_name: 'Организатор' },
+    player: { id: 1001, first_name: 'Анна', last_name: 'Новак' },
+    newbie: { id: 2002, first_name: 'Алекс', last_name: 'Ветров' }
+  };
+  var ICON = {
+    table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 14.5h18M9 4v16"/></svg>',
+    me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.4-3.8 4.4-5.8 8-5.8s6.6 2 8 5.8"/></svg>',
+    playoff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h5v5H3M3 14h5v5H3M8 7.5h4v9H8M12 12h4M16 9h5v6h-5z"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h4.5v-6h4v6h4.5V9"/></svg>',
+    rules: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7.5h6M9 11h6"/></svg>',
+    admin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>',
+    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+  };
+
+  var state = {
+    data: null, tab: 'home', cat: get_('cat'), stack: [], error: '', me: null, admin: false, tables: [],
+    linkSent: false, loading: false, demoRole: 'newbie', demoPlayer: 'newbie', adminSeg: 'players', adminStage: 'groups',
+    bcAudience: 'all', bcText: '', formDirty: false, genConfirm: null, contacts: {}, tmode: 'groups'
+  };
+
+  /* ---------- Утилиты ---------- */
+
+  function get_(k) { try { return localStorage.getItem('psl:' + k) || ''; } catch (e) { return ''; } }
+  function set_(k, v) { try { localStorage.setItem('psl:' + k, v); } catch (e) { /* не страшно */ } }
+  function $(s) { return document.querySelector(s); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function nl2br(s) { return s.replace(/\n/g, '<br>'); }
+  function parseDate(s) {
+    var m = String(s || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    m = String(s || '').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    if (m) return Date.UTC(+m[3], +m[2] - 1, +m[1]);
+    return null;
+  }
+  function todayUtc() { var d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function fmtDate(ms, short) { return new Date(ms).toLocaleDateString('ru-RU', { day: 'numeric', month: short ? 'short' : 'long', timeZone: 'UTC' }); }
+  function isoOf(ms) { return new Date(ms).toISOString().slice(0, 10); }
+  function money(v) { return Math.round(v).toLocaleString('ru-RU') + ' Kč'; }
+  function S() { return (state.data && state.data.settings) || {}; }
+
+  // Ход сезона: неделя из скольких, с какой недели плей-офф, какой этап сейчас
+  function seasonInfo(s) {
+    var sd = seasonDates(s), t = todayUtc();
+    var start = parseDate(sd.start), end = parseDate(sd.groupsEnd), fin = parseDate(sd.finalDay);
+    if (start === null) return { week: 0, total: 0, poFrom: 0, phase: '', label: '' };
+    var total = fin !== null ? Math.max(1, Math.round((fin - start) / (7 * DAY))) : 8;
+    var poFrom = end !== null ? Math.floor((end + DAY - start) / (7 * DAY)) + 1 : total + 1;
+    var info = { week: 0, total: total, poFrom: poFrom, phase: 'reg', label: '' };
+    var days = Math.round((t - start) / DAY);
+    if (days < 0) { info.label = 'Старт ' + fmtDate(start) + (regOpen(s) ? ' · идет запись' : ''); return info; }
+    info.week = Math.min(total, Math.floor(days / 7) + 1);
+    if (fin !== null && t > fin) { info.week = total; info.phase = 'over'; info.label = 'Сезон завершен'; }
+    else if (fin !== null && t === fin) { info.phase = 'final'; info.label = 'Сегодня финальный день'; }
+    else if (end !== null && t > end) { info.phase = 'playoff'; info.label = 'Плей-офф' + (fin !== null ? ' · финальный день ' + fmtDate(fin) : ''); }
+    else { info.phase = 'groups'; info.label = 'Неделя ' + info.week + ' из ' + total + ' · групповой этап'; }
+    return info;
+  }
+  function matchBy(id) { var ms = state.data.matches; for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return ms[i]; return null; }
+  function pBy(name) { return state.data ? playerByName(state.data, name) : null; }
+  function tableOf(p) {
+    for (var i = 0; i < state.tables.length; i++) {
+      var t = state.tables[i];
+      if (t.category === p.category && t.group === p.group) return t;
+    }
+    return null;
+  }
+  function categories() {
+    var out = [];
+    var add = function (c) { if (c && out.indexOf(c) < 0) out.push(c); };
+    parseCategories(S()['Категории']).forEach(function (c) { add(c.name); });
+    state.tables.forEach(function (t) { add(t.category); });
+    if (state.data) activePlayers(state.data).forEach(function (p) { add(p.category); });
+    return out;
+  }
+  function tgLink(user, label, cls) {
+    return '<a class="btn ' + (cls || '') + '" href="https://t.me/' + encodeURIComponent(user) + '" target="_blank" rel="noopener" data-tg>' + ICON.send + esc(label) + '</a>';
+  }
+  function contactOf(name) { return (state.contacts && state.contacts[name]) || null; }
+  function fmtPhone(ph) {
+    var d = String(ph || '').replace(/\D/g, '');
+    return /^420\d{9}$/.test(d) ? '+420 ' + d.slice(3, 6) + ' ' + d.slice(6, 9) + ' ' + d.slice(9) : String(ph || '');
+  }
+  function contactButtons(name) {
+    var c = contactOf(name), p = pBy(name);
+    var user = (c && c.telegram) || (p && cleanUser(p.telegram)) || '';
+    var b = [];
+    if (user) b.push(DEMO ? '<button class="btn sm" data-demolink>' + ICON.send + 'Telegram</button>' : tgLink(user, 'Telegram', 'sm'));
+    if (c && c.phone) {
+      b.push(DEMO ? '<button class="btn sm" data-demolink>WhatsApp</button>'
+        : '<a class="btn sm" href="https://wa.me/' + esc(c.phone.replace(/\D/g, '')) + '" target="_blank" rel="noopener" data-ext>WhatsApp</a>');
+      b.push('<button class="copy phone" data-copy="' + esc(c.phone) + '" aria-label="Скопировать номер">' + esc(fmtPhone(c.phone)) + '</button>');
+    }
+    return b.length ? '<div class="ct-row">' + b.join('') + '</div>' : '';
+  }
+  function orgLink() {
+    if (DEMO) return '';
+    var org = orgUsernames(S())[0];
+    return org && /^\w+$/.test(org) ? tgLink(org, 'Написать организатору') : '';
+  }
+  function photoUrl(u) {
+    u = String(u || '').trim();
+    var m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+    if (m) return 'https://lh3.googleusercontent.com/d/' + m[1];
+    return /^https:\/\//.test(u) ? u : '';
+  }
+  function initials(name) {
+    return String(name).split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase();
+  }
+  function stageIndex(s) { var i = STAGE_ORDER.indexOf(s); return i < 0 ? 99 : i; }
+  function byOrder(a, b) {
+    return stageIndex(a.stage) - stageIndex(b.stage) || (Number(a.tour) || 0) - (Number(b.tour) || 0) || String(a.id).localeCompare(String(b.id));
+  }
+  function stageLabel(m, withCat) {
+    var l;
+    if (m.stage === 'Группа') l = 'Тур ' + (m.tour || '—');
+    else if (SEMI_STAGES.indexOf(m.stage) >= 0) l = m.stage + (m.tour ? ' ' + m.tour : '');
+    else l = m.stage;
+    if (withCat) l = m.category + (m.group ? ' · группа ' + m.group : '') + ' · ' + l;
+    return l;
+  }
+  function statusOf(m) {
+    if (m.status === DISPUTE) return 'dispute';
+    if (m.status === PENDING) return 'pending';
+    if (isCounted(m)) return 'done';
+    var dl = parseDate(m.deadline);
+    if (dl !== null && dl < todayUtc()) return 'late';
+    return 'open';
+  }
+  function needsAttention(m) {
+    var st = statusOf(m);
+    return st === 'dispute' || st === 'pending' || (st === 'late' && m.p1 && m.p2);
+  }
+  function opt(v, label, sel) { return '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(label) + '</option>'; }
+  function field(label, control, hint) {
+    return '<label class="field"><span>' + esc(label) + '</span>' + control + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</label>';
+  }
+
+  /* ---------- Telegram ---------- */
+
+  function currentUser() {
+    if (DEMO) return DEMO_USERS[state.demoRole];
+    if (!inTg) return null;
+    return (tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+  }
+  function canAct() { return DEMO || inTg; }
+  function initTg() {
+    if (!tg) return;
+    try { tg.ready(); tg.expand(); } catch (e) { /* старый клиент */ }
+    if (!inTg) return;
+    applyTheme();
+    try { tg.onEvent('themeChanged', applyTheme); } catch (e) { /* нет события */ }
+    try { if (tg.isVersionAtLeast('6.1')) tg.BackButton.onClick(back); } catch (e) { /* нет кнопки */ }
+    try { if (tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes(); } catch (e) { /* нет метода */ }
+  }
+  function applyTheme() {
+    var dark = tg.colorScheme === 'dark';
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    try {
+      if (tg.isVersionAtLeast('6.1')) {
+        tg.setHeaderColor('#E8622A');
+        tg.setBackgroundColor(dark ? '#14100D' : '#F5F1ED');
+      }
+      if (tg.isVersionAtLeast('7.10')) tg.setBottomBarColor(dark ? '#1E1814' : '#FFFFFF');
+    } catch (e) { /* старый клиент */ }
+  }
+  function haptic(kind) {
+    if (!inTg) return;
+    try {
+      if (!tg.isVersionAtLeast('6.1')) return;
+      if (kind === 'success' || kind === 'error' || kind === 'warning') tg.HapticFeedback.notificationOccurred(kind);
+      else tg.HapticFeedback.selectionChanged();
+    } catch (e) { /* без вибрации */ }
+  }
+  function syncBack() {
+    if (!inTg) return;
+    try {
+      if (!tg.isVersionAtLeast('6.1')) return;
+      if (state.stack.length || !$('#overlay').hidden) tg.BackButton.show(); else tg.BackButton.hide();
+    } catch (e) { /* нет кнопки */ }
+  }
+
+  /* ---------- Данные ---------- */
+
+  function prepare() {
+    var d = state.data;
+    state.tables = computeTables(activePlayers(d), live(d.matches));
+    state.me = findPlayerFor(d, currentUser());
+    state.admin = isOrganizer(d, currentUser());
+    if (state.viewAs && state.admin) {
+      state.admin = false;
+      state.me = state.viewAs === '*guest' ? null : playerByName(d, state.viewAs);
+    } else state.viewAs = null;
+    var cats = categories();
+    if (cats.indexOf(state.cat) < 0) state.cat = (state.me && state.me.category) || cats[0] || '';
+    if (!tabList().some(function (t) { return t[0] === state.tab; })) state.tab = 'home';
+    if (DEMO) loadContacts();
+  }
+  // Телефоны не приходят в общих данных: их отдает только запрос с подписью Telegram, и только соперникам
+  function loadContacts() {
+    if (!state.data || !(state.me || state.admin) || !canAct()) { state.contacts = {}; return; }
+    if (DEMO) {
+      var r = handleAction(state.data, currentUser(), { action: 'contacts' }, isoOf(todayUtc()));
+      live(state.data.players).forEach(function (p) { delete p._dirty; });
+      state.contacts = (r.res && r.res.contacts) || {};
+      return;
+    }
+    post({ action: 'contacts' }).then(function (res) {
+      if (res && res.ok) { state.contacts = res.contacts || {}; if (!state.formDirty && $('#overlay').hidden) render(); }
+    }).catch(function () { /* без телефонов */ });
+  }
+  function setLoading(on) { state.loading = on; $('#refreshBtn').classList.toggle('spin', on); }
+  function loadData(silent) {
+    if (DEMO) {
+      if (!state.data) state.data = demoData();
+      prepare(); render();
+      return;
+    }
+    if (!state.data) {
+      var cached = get_('data:' + API);
+      if (cached) { try { state.data = JSON.parse(cached); prepare(); render(); } catch (e) { state.data = null; } }
+    }
+    setLoading(true);
+    fetch(API, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (!d || !d.players) throw new Error('bad data');
+        state.data = d; state.error = '';
+        set_('data:' + API, JSON.stringify(d));
+        prepare();
+        if (state.formDirty) renderBand(); else render();
+        maybeLink();
+        loadContacts();
+      })
+      .catch(function () {
+        if (state.data) { if (!silent) toast('Нет связи. Показаны сохраненные данные'); }
+        else { state.error = 'Не удалось загрузить лигу. Проверь интернет и попробуй еще раз.'; render(); }
+      })
+      .then(function () { setLoading(false); });
+  }
+  function maybeLink() {
+    if (!inTg || state.linkSent) return;
+    if ((state.me && !state.me.tgId) || state.admin) {
+      state.linkSent = true;
+      post({ action: 'link' }).catch(function () { state.linkSent = false; });
+    }
+  }
+  function post(payload) {
+    if (DEMO) {
+      var out = handleAction(state.data, currentUser(), payload, isoOf(todayUtc()));
+      var d = state.data;
+      d.players = d.players.filter(function (p) { return !p._deleted; });
+      d.matches = d.matches.filter(function (m) { return !m._deleted; });
+      d.players.concat(d.matches).forEach(function (o) { delete o._dirty; delete o._new; });
+      delete d._settingsDirty;
+      return Promise.resolve(out.res);
+    }
+    if (state.viewAs && payload.action !== 'contacts') return Promise.resolve({ ok: false, error: 'Это просмотр глазами игрока: здесь кнопки ничего не меняют' });
+    payload.initData = tg ? tg.initData : '';
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json(); });
+  }
+  // Отправить действие и обновить экран
+  function act(btn, payload, okText) {
+    if (btn) btn.disabled = true;
+    return post(payload).then(function (res) {
+      if (!res || !res.ok) {
+        if (btn) btn.disabled = false;
+        if (!(res && res.confirm)) { toast((res && res.error) || 'Не получилось'); haptic('error'); }
+        return res || {};
+      }
+      haptic('success');
+      if (okText) toast(okText);
+      state.formDirty = false;
+      if (DEMO) { prepare(); render(); } else loadData(true);
+      return res;
+    }).catch(function () {
+      if (btn) btn.disabled = false;
+      toast('Нет связи. Попробуй еще раз');
+      return {};
+    });
+  }
+  function armed(btn, text) {
+    if (btn.hasAttribute('data-armed')) return true;
+    btn.setAttribute('data-armed', '1');
+    btn.textContent = text;
+    return false;
+  }
+
+  /* ---------- Отрисовка ---------- */
+
+  function tabList() {
+    var t = [['home', 'Главная'], ['table', 'Таблица'], ['playoff', 'Плей-офф']];
+    if (state.me) t.push(['me', 'Профиль']);
+    if (state.admin) t.push(['admin', 'Управление']);
+    return t;
+  }
+
+  function render() {
+    renderBand();
+    renderTabs();
+    var v = $('#view'), html;
+    if (state.error && !state.data) html = empty('Нет данных', esc(state.error), '<button class="btn primary" data-refresh>Попробовать еще раз</button>');
+    else if (!state.data) html = '<div class="skel s"></div><div class="skel"></div><div class="skel"></div>';
+    else if (state.stack.length) html = playerView(state.stack[state.stack.length - 1]);
+    else if (state.tab === 'table') html = tableView();
+    else if (state.tab === 'me') html = meView();
+    else if (state.tab === 'playoff') html = playoffView();
+    else if (state.tab === 'admin') html = adminView();
+    else html = homeView();
+    if (state.viewAs && state.data) html = viewBar() + html;
+    v.innerHTML = html;
+    drawQrs();
+    syncBack();
+  }
+
+  function renderBand() {
+    var s = S();
+    var name = String(s['Название'] || 'ProSport League').trim();
+    $('#brand').textContent = name.replace(/^pro\s*sport\s*/i, '') || 'League';
+    $('#logo').setAttribute('aria-label', name);
+    $('#season').textContent = s['Сезон'] || (state.data ? 'Сезон' : ' ');
+    var info = seasonInfo(s);
+    var w = $('#weeks');
+    var bars = [];
+    for (var n = 1; n <= (info.total || 8); n++) bars.push('<span class="' + (n >= info.poFrom ? 'po ' : '') + (info.week >= n ? 'on' : '') + '"></span>');
+    w.innerHTML = bars.join('');
+    w.style.gridTemplateColumns = 'repeat(' + bars.length + ', minmax(0, 1fr))';
+    w.setAttribute('aria-label', info.label || 'Ход сезона');
+    $('#weekLabel').textContent = info.label || ' ';
+    $('#demoTag').hidden = !DEMO;
+    $('#refreshBtn').innerHTML = ICON.refresh;
+    var p = $('#persona');
+    p.hidden = !DEMO;
+    if (DEMO) {
+      p.innerHTML = '<span>Демо. Смотреть как:</span><div class="seg on-court" role="group" aria-label="Роль в демо">' +
+        [['player', 'Игрок'], ['admin', 'Организатор']].map(function (r) {
+          var on = (state.demoRole === 'admin') === (r[0] === 'admin');
+          return '<button data-role="' + (r[0] === 'player' ? state.demoPlayer : r[0]) + '" aria-pressed="' + on + '">' + r[1] + '</button>';
+        }).join('') + '</div><p>В настоящем приложении переключателя нет: оно узнает человека по Telegram. Организатор видит еще вкладку «Управление».</p>';
+    }
+  }
+
+  function renderTabs() {
+    var attn = state.admin && state.data ? adminCounts() : null;
+    $('#tabs').innerHTML = tabList().map(function (t) {
+      var cur = state.tab === t[0];
+      var dot = (t[0] === 'admin' && attn && (attn.check + attn.matches) > 0) ||
+        (t[0] === 'me' && state.me && (state.me.status === PAY_WAIT || myPendingReview().length > 0));
+      return '<button class="tab" data-tab="' + t[0] + '"' + (cur ? ' aria-current="page"' : '') + '><span class="tab-ic">' + ICON[t[0]] + '</span><span>' + t[1] + '</span>' + (dot ? '<i class="dot" aria-hidden="true"></i>' : '') + '</button>';
+    }).join('');
+  }
+  function myPendingReview() {
+    var me = state.me;
+    if (!me) return [];
+    return live(state.data.matches).filter(function (m) { return m.status === PENDING && m.by !== me.name && (m.p1 === me.name || m.p2 === me.name); });
+  }
+
+  function empty(title, text, extra) {
+    return '<section class="empty"><h2>' + esc(title) + '</h2><p>' + text + '</p>' + (extra || '') + '</section>';
+  }
+  function catSwitch() {
+    var cats = categories();
+    if (cats.length < 2) return '';
+    return '<div class="seg' + (cats.length > 2 ? ' many' : '') + '" role="group" aria-label="Уровень">' + cats.map(function (c) {
+      return '<button data-cat="' + esc(c) + '" aria-pressed="' + (c === state.cat) + '">' + esc(c) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  /* --- Таблица --- */
+
+  function tableView() {
+    var out = ['<div class="seg sm" role="group" aria-label="Что показать">' + [['groups', 'Группы сезона'], ['rating', 'Итоги сезонов']].map(function (x) {
+      return '<button data-tmode="' + x[0] + '" aria-pressed="' + (state.tmode === x[0]) + '">' + x[1] + '</button>';
+    }).join('') + '</div>'];
+    out.push(catSwitch());
+    if (state.tmode === 'rating') { out.push(resultsCard(state.cat)); return out.join(''); }
+    var groups = state.tables.filter(function (t) { return t.category === state.cat; });
+    if (groups.length) {
+      groups.forEach(function (t) { out.push(groupCard(t)); });
+      var one = groups.length === 1;
+      out.push('<p class="legend"><span><i></i>' + (one ? '1–4 место → полуфинал' : '1–2 место → полуфинал') + '</span><span>' + (one ? 'остальные → матчи за следующие места' : '3–4 → утешительный полуфинал') + '</span><span>И — матчи · В — победы · О — очки</span></p>');
+    } else if (state.cat) {
+      out.push(registrationPhase(state.cat));
+    }
+    if (state.data.serverTime) {
+      var t = new Date(state.data.serverTime);
+      out.push('<p class="foot">Обновлено ' + t.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</p>');
+    }
+    return out.join('');
+  }
+
+  /* --- Главная: о лиге, запись, статус --- */
+
+  function homeView() {
+    var s = S(), out = [];
+    var guest = !state.me && !state.admin;
+    if (DEMO && state.demoRole !== 'admin') out.push(demoSwitch());
+    out.push(homeStatus());
+    if (s['Объявление']) out.push('<section class="card note-card announce"><p class="h">Объявление</p><p>' + nl2br(esc(s['Объявление'])) + '</p></section>');
+    var me = state.me, myT = me && me.group && me.status === PAID ? tableOf(me) : null;
+    if (myT) out.push(groupCard(myT, true));
+    out.push(leagueCard(guest));
+    if (guest || (state.admin && !state.me)) out.push(feeCard());
+    out.push(seasonSteps());
+    if (guest) out.push(joinBlock());
+    out.push(rulesCard());
+    if (orgLink()) out.push('<div>' + orgLink() + '</div>');
+    return out.join('');
+  }
+
+  function demoSwitch() {
+    var newbie = state.demoRole === 'newbie';
+    var text = newbie
+      ? (state.me ? 'Демо: так главная выглядит сразу после записи. Переключись на «Организатора» и подтверди оплату.'
+        : 'Демо: так главную видит человек, который еще не записался. Запись внизу страницы.')
+      : 'Демо: так главную видит участник лиги в середине сезона.';
+    return '<div class="demo-note demo-switch"><span>' + text + '</span><div class="seg sm" role="group" aria-label="Кто смотрит">' +
+      [['newbie', 'Новый игрок'], ['player', 'Игрок в лиге']].map(function (r) {
+        return '<button data-role="' + r[0] + '" aria-pressed="' + (state.demoRole === r[0]) + '">' + r[1] + '</button>';
+      }).join('') + '</div></div>';
+  }
+
+  function noteCard(h, text, btn, cls) {
+    return '<section class="card note-card' + (cls ? ' ' + cls : '') + '"><p class="h">' + esc(h) + '</p><p>' + text + '</p>' + (btn ? '<div class="m-actions" style="margin-top:6px">' + btn + '</div>' : '') + '</section>';
+  }
+  function av(name, cls) { return '<span class="av' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + esc(initials(name)) + '</span>'; }
+
+  // Следующий матч: табло «я против соперника», сколько дней осталось и контакты
+  function ticket(m, me) {
+    var opp = m.p1 === me.name ? m.p2 : m.p1;
+    var dl = parseDate(m.deadline), days = dl === null ? null : Math.round((dl - todayUtc()) / DAY);
+    var daysHtml = days === null ? '' : days < 0 ? '<span class="pill bad">срок прошел</span>'
+      : '<div class="tk-days"><b>' + days + '</b><span>' + plural(days, 'день', 'дня', 'дней') + '</span></div>';
+    var ct = contactButtons(opp);
+    return '<section class="ticket dark-ui"><div class="tk-top"><div><p class="tk-title">Следующий матч</p>' +
+      '<p class="tk-meta">' + esc(stageLabel(m) + (m.group ? ', группа ' + m.group : '')) + (dl !== null ? '. Сыграть до ' + esc(fmtDate(dl)) : '') + '</p></div>' + daysHtml + '</div>' +
+      '<div class="tk-vs"><div class="tk-p">' + av(me.name, 'lg me') + '<span>' + esc(me.name) + '</span></div><span class="tk-x">VS</span>' +
+      '<button class="tk-p link" data-player="' + esc(opp) + '">' + av(opp, 'lg') + '<span>' + esc(opp) + '</span></button></div>' +
+      (ct ? '<div class="contact"><span class="contact-h">Договориться о времени и корте</span>' + ct + '</div>' : '') +
+      '<div class="m-actions"><button class="btn primary" data-score="' + esc(m.id) + '">Внести счет</button><button class="btn" data-tab="me">Все мои матчи</button></div></section>';
+  }
+
+  function homeStatus() {
+    var me = state.me, s = S();
+    if (me) {
+      if (me.status === CANCELLED) return noteCard('Запись', 'Твоя запись отменена. Если это ошибка, напиши организатору.', orgLink());
+      if (me.status === PAY_WAIT || me.status === PAY_CHECK) return paymentCard(me);
+      if (!me.group) return noteCard('Ты в лиге!', '<b>' + esc(me.name) + '</b>, уровень ' + esc(me.category) + '. Перед стартом организатор распределит игроков по группам, и бот пришлет расписание и контакты соперников.', '', 'board');
+      var review = myPendingReview()[0];
+      var next = live(state.data.matches).filter(function (m) { return (m.p1 === me.name || m.p2 === me.name) && m.p1 && m.p2 && (statusOf(m) === 'open' || statusOf(m) === 'late'); }).sort(byOrder)[0];
+      var html = '';
+      if (review) html += '<section class="card attn"><div class="card-head"><h2 class="card-title">Подтверди счет</h2><span class="sub">внес соперник</span></div>' + matchItem(review, me.name) + '</section>';
+      if (next) html += ticket(next, me);
+      else if (!review) html += noteCard('Ты в лиге', '<b>' + esc(me.name) + '</b>, ' + esc(me.category) + ', группа ' + esc(me.group) + '. Сейчас несыгранных матчей нет: следующий появится после жеребьевки плей-офф.', '<button class="btn" data-tab="me">Мои матчи</button>', 'board');
+      return html;
+    }
+    if (state.admin) {
+      var c = adminCounts(), bits = [];
+      if (c.check) bits.push('Оплат на проверке: ' + c.check);
+      if (c.matches) bits.push((bits.length ? 'м' : 'М') + 'атчей требуют внимания: ' + c.matches);
+      var lim = placesLimit(s);
+      var reg = (regOpen(s) ? 'Запись открыта' : 'Запись закрыта') + ' · ' + parseCategories(s['Категории']).map(function (cat) {
+        var n = activePlayers(state.data).filter(function (p) { return p.category === cat.name; }).length;
+        return cat.name + ': ' + n + (lim ? ' из ' + lim : '');
+      }).join(' · ');
+      return noteCard('Организатор', esc(bits.length ? bits.join(' · ') : 'Новых задач нет.') + '<br>' + esc(reg),
+        '<button class="btn primary" data-tab="admin">Управление</button>' + (DEMO ? '' : '<button class="btn" data-viewpick>Глазами игрока</button>'), 'board');
+    }
+    return '';
+  }
+
+  function leagueCard(guest) {
+    var s = S(), fee = feeAmount(s), cats = parseCategories(s['Категории']);
+    var fact = function (value, label) { return '<div class="fact"><b>' + esc(value) + '</b><span>' + esc(label) + '</span></div>'; };
+    var sd = seasonDates(s), weeks = sd.start && sd.finalDay ? Math.round(daysBetween(sd.start, sd.finalDay) / 7) : 0;
+    var facts = (weeks ? fact(weeks, plural(weeks, 'неделя', 'недели', 'недель') + ' сезона') : '') + fact('4+', 'матча за сезон') +
+      fact(cats.length, plural(cats.length, 'уровень', 'уровня', 'уровней')) + (fee ? fact(Math.round(fee).toLocaleString('ru-RU'), 'Kč взнос') : '');
+    var cta = '';
+    if (guest && regOpen(s) && canAct()) {
+      var spots = cats.map(function (c) {
+        var left = spotsLeft(state.data, c.name);
+        return c.name + ': ' + (left <= 0 ? 'мест нет' : left < 99 ? 'осталось ' + left : 'места есть');
+      }).join(' · ');
+      cta = '<div class="cta"><button class="btn primary wide" data-goreg>Записаться в лигу</button>' + (spots ? '<p class="m-note">' + esc(spots) + '</p>' : '') + '</div>';
+    }
+    return '<section class="card"><div class="card-head"><h2 class="card-title">О лиге</h2></div>' +
+      '<p class="league-lead">' + nl2br(esc(s['О лиге'] || DEFAULT_ABOUT)) + '</p>' +
+      '<div class="facts board">' + facts + '</div>' + cta + '</section>';
+  }
+
+  // Что входит во взнос: объяснение цены через сравнение с обычным турниром
+  function feeCard() {
+    var fee = feeAmount(S());
+    var items = [
+      ['Группа твоего уровня', 'Уровни как на турнирах ProSport, соперники равные.'],
+      ['Минимум 4 полноценных матча', 'Обычно 5–7: группа, полуфинал и финальный день. Каждый матч — 2 сета и супертай-брейк.'],
+      ['Финальный день за счет лиги', 'Корты, новые мячи, кубки призерам каждого уровня, еда и просекко. Играют все, за каждое место.'],
+      ['Свое приложение лиги в Telegram', 'Запись и оплата, расписание, контакты соперников, таблица и напоминания от бота.']
+    ];
+    return '<section class="card"><div class="card-head"><h2 class="card-title">Что входит во взнос</h2></div>' +
+      (fee ? '<p class="fee-big">' + esc(money(fee)) + '<span>за сезон</span></p>' : '') +
+      '<p class="fee-lead">Это чуть дороже одного турнира ProSport. Но вместо одного дня у тебя целый сезон и финальный день, который сам по себе как турнир.</p>' +
+      '<ul class="incl">' + items.map(function (x) { return '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul>' +
+      '<p class="pad m-note">Корт на матчи в группе вы с соперником выбираете сами, где и когда удобно, и платите пополам.</p></section>';
+  }
+
+  function seasonSteps() {
+    var s = S(), sd = seasonDates(s), info = seasonInfo(s);
+    var start = parseDate(sd.start), end = parseDate(sd.groupsEnd), semis = parseDate(sd.semisEnd), fin = parseDate(sd.finalDay);
+    var range = function (a, b) { return a === null || b === null ? '' : fmtDate(a, true) + ' – ' + fmtDate(b, true); };
+    var ph = info.phase;
+    var steps = [
+      [range(start, end), 'Групповой этап',
+        'В группе от 4 до 7 человек, каждый играет с каждым. Бот пришлет контакты соперников, время и корт выбираете сами. У каждого тура свой срок.',
+        ph === 'groups' ? 'now' : ph === 'playoff' || ph === 'final' || ph === 'over' ? 'done' : ''],
+      [range(end === null ? null : end + DAY, semis), 'Полуфиналы',
+        'По местам в группах, крест-накрест. Свою сетку получают все: за 1–4, 5–8 и 9–12 места.',
+        ph === 'playoff' ? 'now' : ph === 'final' || ph === 'over' ? 'done' : ''],
+      [fin !== null ? fmtDate(fin) + (s['Место финального дня'] ? ' · ' + s['Место финального дня'] : '') : '', 'Финальный день',
+        'Играют все: финалы и матчи за остальные места, выставочный матч тренеров. Награждение призеров каждого уровня.',
+        ph === 'final' ? 'now' : ph === 'over' ? 'done' : '']
+    ];
+    return '<section class="card"><div class="card-head"><h2 class="card-title">Как проходит сезон</h2></div><div class="steps">' +
+      steps.map(function (x, i) {
+        return '<div class="step' + (x[3] ? ' ' + x[3] : '') + '"><span class="step-n">' + (i + 1) + '</span><div>' +
+          '<div class="step-when"><span>' + esc(x[0]) + '</span>' + (x[3] === 'now' ? '<span class="pill now">сейчас</span>' : '') + '</div>' +
+          '<h3>' + esc(x[1]) + '</h3><p>' + esc(x[2]) + '</p></div></div>';
+      }).join('') + '</div></section>';
+  }
+
+  function joinBlock() {
+    var s = S();
+    if (!regOpen(s)) return noteCard('Запись', 'Запись в лигу сейчас закрыта. Следи за объявлениями организатора.');
+    if (!canAct()) return noteCard('Запись', 'Записаться можно через бота лиги в Telegram: там же будет оплата и твое расписание.');
+    return registrationForm();
+  }
+
+  function rulesCard() {
+    var s = S(), fee = feeAmount(s), st = parseDate(seasonDates(s).start), refund = st === null ? null : st - 7 * DAY;
+    var rules = [
+      ['Запись и оплата', '<p>Выбери уровень, как на турнирах ProSport, и оплати взнос' + (fee ? ' ' + esc(money(fee)) : '') + ' по QR-коду. После подтверждения оплаты организатор распределит игроков по группам. Уровень запускается, если в нем набралось от 6 человек.</p>' +
+        '<p>Вернуть взнос можно, если отказаться не позже чем за неделю до старта' + (refund !== null ? ', то есть до ' + esc(fmtDate(refund)) : '') + '. Позже взнос не возвращается.</p>'],
+      ['Матч и контакты', '<ul><li>2 сета, при 1:1 по сетам — супертай-брейк до 10 с разницей в 2.</li><li>О времени и корте договариваетесь сами, корт оплачиваете пополам.</li><li>Когда расписание готово, бот присылает контакты соперников. Они же есть в карточке матча: Telegram, WhatsApp и телефон. Телефон видят только соперники и организатор.</li><li>Новые мячи приносит игрок, который в матче указан первым.</li></ul>'],
+      ['Очки', '<div class="pts-grid"><b>3</b><span>победа</span><b>1</b><span>поражение на супертай-брейке</span><b>0</b><span>поражение</span></div><p>При равенстве очков выше тот, кто выиграл личную встречу. Дальше считается разница сетов, затем разница геймов.</p>'],
+      ['Счет', '<p>После матча один из игроков вносит счет на своей странице. Соперник получает сообщение от бота и подтверждает счет. Если счет неверный, нажми «Оспорить», и организатор все проверит.</p>'],
+      ['Сроки, неявки и снятие', '<ul><li>У каждого тура свой срок, он указан в матче. За 2 дня до срока бот напомнит о несыгранном матче.</li>' +
+        '<li>Если матч не сыгран к сроку, он не засчитывается никому. Если видно, что один из игроков уклоняется от матча, организатор может засчитать ему техническое поражение 6:0 6:0.</li>' +
+        '<li>Неявка без предупреждения — техническое поражение 6:0 6:0.</li>' +
+        '<li>Если игрок снялся с лиги, его оставшиеся матчи засчитываются соперникам 6:0 6:0. Взнос не возвращается.</li></ul>'],
+      ['Плей-офф', '<p>Пары составляются по местам в группах. Если групп две: A1 — B2 и B1 — A2, A3 — B4 и B3 — A4, в больших группах еще A5 — B6 и B5 — A6. Если группа одна: 1 — 4 и 2 — 3, 5 — 8 и 6 — 7.</p>' +
+        '<p>Победители полуфиналов играют за первое место своей сетки, проигравшие — за следующее. Так в финальный день матч есть у каждого.</p>'],
+      ['Итоги сезона', '<p>Итог сезона — твое место в своем уровне. Его решают матчи финального дня, а у тех, кто в финальный день не играет, — место в группе. Призеры каждого уровня получают кубки.</p><p>Чемпионы и места всех сезонов сохраняются в разделе «Итоги сезонов» на вкладке «Таблица».</p>']
+    ];
+    return '<section class="card rules"><div class="card-head"><h2 class="card-title">Правила</h2></div>' +
+      rules.map(function (r) { return '<details class="gm"><summary>' + r[0] + '</summary><div class="rule-body">' + r[1] + '</div></details>'; }).join('') + '</section>';
+  }
+
+  // Итоги сезонов в уровне: пьедестал и все места, новые сезоны сверху
+  function resultsCard(cat) {
+    var res = seasonResults(state.data.rating, cat);
+    if (!res.length) return '<section class="card"><div class="card-head"><h2 class="card-title">Итоги сезонов · ' + esc(cat || '') + '</h2></div>' +
+      '<p class="pad m-note">Итоги появятся после первого финального дня: у каждого участника будет итоговое место в своем уровне, а чемпион и призеры останутся здесь.</p></section>';
+    var me = state.me && state.me.name;
+    var row = function (r) {
+      var inner = '<span class="rank' + (r.place <= 3 ? ' zone' : '') + '">' + r.place + '</span><span class="pname">' + av(r.name, me === r.name ? 'me' : '') + '<span>' + esc(r.name) + '</span></span>';
+      return pBy(r.name) ? '<button class="rt-row res' + (me === r.name ? ' is-me' : '') + '" data-player="' + esc(r.name) + '">' + inner + '</button>' : '<div class="rt-row res">' + inner + '</div>';
+    };
+    return res.map(function (s, si) {
+      var by = {};
+      s.places.forEach(function (x) { if (x.place <= 3 && !by[x.place]) by[x.place] = x; });
+      var podium = by[1] && by[2] && by[3] ? '<div class="podium">' + [[by[2], 'p2'], [by[1], 'p1'], [by[3], 'p3']].map(function (x) {
+        var r = x[0], link = !!pBy(r.name), tag = link ? 'button' : 'div';
+        return '<' + tag + ' class="pod ' + x[1] + '"' + (link ? ' data-player="' + esc(r.name) + '"' : '') + '>' + av(r.name, me === r.name ? 'me' : '') +
+          '<span class="pod-name">' + esc(r.name) + '</span>' + (r.place === 1 ? '<span class="pod-pts">чемпион</span>' : '') + '<span class="pod-block">' + r.place + '</span></' + tag + '>';
+      }).join('') + '</div>' : '';
+      var rest = s.places.filter(function (x) { return !podium || x.place > 3; }).map(row).join('');
+      var list = !rest ? '' : si === 0 || !podium ? rest : '<details class="gm"><summary>Все места</summary>' + rest + '</details>';
+      return '<section class="card"><div class="card-head"><h2 class="card-title">' + esc(s.season) + '</h2><span class="sub">' + esc(cat) + ' · ' +
+        s.places.length + ' ' + plural(s.places.length, 'участник', 'участника', 'участников') + '</span></div>' + podium + list + '</section>';
+    }).join('');
+  }
+
+  function registrationPhase(cat) {
+    var ps = activePlayers(state.data).filter(function (p) { return p.category === cat; });
+    var paid = ps.filter(function (p) { return p.status === PAID; });
+    var lim = placesLimit(S());
+    return '<section class="card"><div class="card-head"><h2 class="card-title">' + esc(cat) + '</h2><span class="sub">' +
+      ps.length + (lim ? ' из ' + lim : '') + ' ' + plural(lim || ps.length, 'место', 'места', 'мест') + ' занято</span></div>' +
+      (paid.length ? paid.map(function (p) {
+        return '<div class="prow"><button class="prow-main link" data-player="' + esc(p.name) + '"><span class="pr-name">' + esc(p.name) + '</span>' +
+          (p.ntrp ? '<span class="pr-meta">NTRP ' + esc(p.ntrp) + '</span>' : '') + '</button></div>';
+      }).join('') : '<p class="pad m-note">Здесь появятся участники, которые оплатили взнос.</p>') +
+      '<p class="pad m-note">Группы появятся, когда организатор распределит игроков.</p></section>';
+  }
+
+  function groupCard(t, compact) {
+    var single = state.tables.filter(function (x) { return x.category === t.category; }).length === 1, zone = single ? 4 : 2;
+    var ms = live(state.data.matches).filter(function (m) { return m.stage === 'Группа' && m.category === t.category && m.group === t.group; }).sort(byOrder);
+    var played = ms.filter(isCounted).length;
+    var rows = t.rows.map(function (r) {
+      var isMe = state.me && state.me.name === r.name;
+      return '<button class="st-row' + (r.rank <= zone ? ' q' : '') + (isMe ? ' is-me' : '') + '" data-player="' + esc(r.name) + '">' +
+        '<span class="rank' + (r.rank <= zone ? ' zone' : '') + '">' + r.rank + '</span>' +
+        '<span class="pname">' + av(r.name, isMe ? 'me' : '') + '<span>' + esc(r.name) + '</span></span>' +
+        '<span class="num">' + r.played + '</span><span class="num">' + r.wins + '</span>' +
+        '<span class="num">' + r.setsW + ':' + r.setsL + '</span><span class="num pts">' + r.points + '</span></button>';
+    }).join('');
+    return '<section class="card"><div class="card-head"><h2 class="card-title"><span class="glet">' + esc(t.group) + '</span>' + (compact ? 'Твоя группа' : 'Группа') + '</h2>' +
+      '<span class="sub">' + (compact ? esc(t.category) + ', ' : '') + played + ' из ' + ms.length + ' матчей</span></div>' +
+      '<div class="st-row st-head" aria-hidden="true"><span></span><span>Игрок</span><span class="num">И</span><span class="num">В</span><span class="num">Сеты</span><span class="num">О</span></div>' + rows +
+      (!compact && ms.length ? '<details class="gm"><summary>Матчи группы</summary>' + ms.map(function (m) { return matchItem(m, null); }).join('') + '</details>' : '') +
+      '</section>';
+  }
+
+  /* --- Матчи --- */
+
+  function matchItem(m, focus, mode, withCat) {
+    var st = statusOf(m), right = '';
+    if (st === 'pending') right = '<span class="pill warn">ждет подтверждения</span>';
+    else if (st === 'dispute') right = '<span class="pill bad">спор</span>';
+    else if (st === 'late' && m.p1 && m.p2) right = '<span class="pill bad">срок прошел</span>';
+    else if (st === 'open') {
+      var dl = parseDate(m.deadline);
+      if (dl !== null) right = '<span class="pill muted">до ' + fmtDate(dl, true) + '</span>';
+    } else if (st === 'done' && m.date) {
+      var d = parseDate(m.date);
+      if (d !== null) right = '<span class="date">' + fmtDate(d, true) + '</span>';
+    }
+    var extra = '';
+    if (mode === 'admin' && (st === 'pending' || st === 'dispute') && m.by) extra = '<p class="m-note">Счет внес: ' + esc(m.by) + '</p>';
+    return '<div class="match"><div class="m-meta"><span>' + esc(stageLabel(m, withCat)) + '</span>' + right + '</div>' +
+      scoreboard(m, focus) + (m.note ? '<p class="m-note">' + esc(m.note) + '</p>' : '') + extra +
+      (mode === 'admin' ? adminActions(m) : actions(m)) + '</div>';
+  }
+
+  function scoreboard(m, focus) {
+    var flip = !!focus && m.p2 === focus;
+    var a = flip ? m.p2 : m.p1, b = flip ? m.p1 : m.p2;
+    var sc = m.score ? parseScore(m.score) : null;
+    var sets = sc ? sc.sets.map(function (s) { return flip ? [s[1], s[0]] : s; }) : [];
+    var counted = isCounted(m);
+    var winSide = counted ? (((sc.winner === 1) !== flip) ? 0 : 1) : -1;
+    function row(name, side) {
+      var cells = sets.map(function (s, i) {
+        var won = s[side] > s[1 - side];
+        var tb = i === 2 && Math.max(s[0], s[1]) >= 10;
+        return '<span class="sb-set' + (won ? ' w' : '') + (tb ? ' tb' : '') + '">' + s[side] + '</span>';
+      }).join('');
+      var nm;
+      if (!name) nm = '<span class="sb-name tbd">определится</span>';
+      else if (name === focus) nm = '<span class="sb-name">' + esc(name) + '</span>';
+      else nm = '<button class="sb-name link" data-player="' + esc(name) + '">' + esc(name) + '</button>';
+      return '<div class="sb-row' + (winSide === side ? ' win' : '') + '">' + nm + '<span class="sb-sets">' + cells + '</span></div>';
+    }
+    return '<div class="sb' + (sc && !counted ? ' unconfirmed' : '') + '">' + row(a, 0) + row(b, 1) + '</div>';
+  }
+
+  function actions(m) {
+    var me = state.me;
+    if (!me || !m.p1 || !m.p2 || (m.p1 !== me.name && m.p2 !== me.name)) return '';
+    var oppName = m.p1 === me.name ? m.p2 : m.p1;
+    var st = statusOf(m);
+    if (st === 'open' || st === 'late') {
+      var ct = contactButtons(oppName);
+      return '<div class="m-actions"><button class="btn primary" data-score="' + esc(m.id) + '">Внести счет</button></div>' +
+        (ct ? '<div class="contact"><span class="contact-h">Связаться с соперником</span>' + ct + '</div>' : '');
+    }
+    if (st === 'pending' && m.by === me.name) return '<p class="m-note">Ждем, пока соперник подтвердит счет.</p>';
+    if (st === 'pending') return '<p class="m-note">Счет внес соперник. Все верно?</p><div class="m-actions"><button class="btn primary" data-confirm="' + esc(m.id) + '">Подтвердить</button><button class="btn danger" data-dispute="' + esc(m.id) + '">Оспорить</button></div>';
+    if (st === 'dispute') return '<p class="m-note">Организатор проверит счет и исправит его.</p>';
+    return '';
+  }
+
+  /* --- Профиль: регистрация, оплата, страница игрока --- */
+
+  function meView() {
+    if (state.me) {
+      var me = state.me, out = [];
+      if (me.status === PAY_WAIT || me.status === PAY_CHECK) out.push(paymentCard(me));
+      if (me.status === CANCELLED) out.push('<section class="card note-card"><p class="h">Регистрация</p><p>Твоя регистрация отменена. Если это ошибка, напиши организатору.</p>' + orgLink() + '</section>');
+      out.push(playerView(me.name));
+      return out.join('');
+    }
+    return homeView();
+  }
+
+  function registrationForm() {
+    var u = currentUser() || {}, s = S(), cats = parseCategories(s['Категории']), fee = feeAmount(s);
+    var defName = [u.first_name, u.last_name].filter(Boolean).join(' ');
+    var start = parseDate(s['Старт сезона']);
+    var meta = [start !== null ? 'Старт ' + fmtDate(start) : '', fee ? 'взнос ' + money(fee) : ''].filter(Boolean).join(' · ');
+    return '<form class="card" id="reg" data-form novalidate><div class="card-head"><h2 class="card-title">Запись в лигу</h2></div><div class="form-body">' +
+      (meta ? '<p class="m-note">' + esc(meta) + '</p>' : '') +
+      field('Имя и фамилия', '<input class="inp" id="regName" value="' + esc(defName) + '" maxlength="60" autocomplete="name">') +
+      field('Телефон', '<input class="inp" id="regPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+420 777 123 456">', 'Его увидят только твои соперники и организатор, чтобы договориться о матче.') +
+      '<fieldset class="cats"><legend>Уровень, как на турнирах ProSport</legend>' + cats.map(function (c) {
+        var left = spotsLeft(state.data, c.name), full = left <= 0;
+        return '<label class="cat-opt' + (full ? ' full' : '') + '"><input type="radio" name="regCat" value="' + esc(c.name) + '"' + (full ? ' disabled' : '') + '>' +
+          '<span><b>' + esc(c.name) + '</b>' + (c.desc ? '<span class="cat-desc">' + esc(c.desc) + '</span>' : '') +
+          '<span class="cat-left">' + (full ? 'мест нет' : left < 99 ? 'осталось ' + left + ' ' + plural(left, 'место', 'места', 'мест') : '') + '</span></span></label>';
+      }).join('') + '</fieldset>' +
+      '<p class="hint">Если сомневаешься, выбери уровень, в котором играешь наши турниры. Организатор уточнит, если нужно.</p>' +
+      field('О себе (необязательно)', '<textarea class="inp" id="regAbout" rows="3" maxlength="300" placeholder="Сколько лет играешь, где тренируешься"></textarea>') +
+      (!DEMO && !u.username ? '<p class="hint bad">У тебя в Telegram нет имени пользователя, поэтому соперники смогут связаться с тобой только по телефону.</p>' : '') +
+      '<p class="form-msg" id="regMsg"></p>' +
+      '<button class="btn primary wide" type="submit">Записаться</button>' +
+      '<p class="m-note">После записи здесь появится QR-код для оплаты взноса. Группы распределит организатор.</p>' +
+      '</div></form>';
+  }
+
+  function paymentCard(me) {
+    var s = S();
+    if (me.status === PAY_CHECK) return '<section class="card note-card"><p class="h">Оплата</p><p><b>Проверяем оплату.</b> Когда организатор ее подтвердит, бот пришлет сообщение.</p></section>';
+    var fee = feeAmount(s), acc = s['Счет для оплаты'] || '', rec = s['Получатель'] || '', own = s['QR для оплаты'] || '';
+    var code = own ? '' : spayd(acc, fee, me.no, 'PROSPORT LEAGUE');
+    var row = function (label, value, copy) {
+      return '<div class="pay-row"><div><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>' +
+        (copy ? '<button class="copy" data-copy="' + esc(value) + '">Копировать</button>' : '<span></span>') + '</div>';
+    };
+    if (!acc && !own) return '<section class="card note-card"><p class="h">Оплата взноса</p><p>Организатор еще не указал реквизиты. Как только они появятся, здесь будет QR-код для оплаты.</p></section>';
+    return '<section class="card"><div class="card-head"><h2 class="card-title">Оплата взноса</h2>' + (DEMO ? '<span class="sub">пример реквизитов</span>' : '') + '</div><div class="pay-body">' +
+      '<p>Запись принята, <b>' + esc(me.name) + '</b> · ' + esc(me.category) + '. Осталось оплатить взнос, и ты в лиге.</p>' +
+      '<p class="fee">' + money(fee) + '</p>' +
+      (own ? '<div class="qr-wrap"><div class="qr own"><img src="' + esc(own) + '" alt="QR-код для оплаты"></div><p class="m-note">Отсканируй QR-код в приложении банка и проверь сумму и вариабельный символ</p></div>' :
+        code ? '<div class="qr-wrap"><div class="qr" data-spayd="' + esc(code) + '" role="img" aria-label="QR-код для оплаты"></div><p class="m-note">Отсканируй QR-код в приложении банка</p></div>' : '') +
+      '<dl class="pay-dl">' + (acc ? row('Счет', acc, true) : '') + row('Вариабельный символ', me.no, true) + row('Сумма', money(fee), false) + (rec ? row('Получатель', rec, false) : '') + '</dl>' +
+      '<p class="m-note">Обязательно укажи вариабельный символ: по нему мы найдем твой платеж.</p>' +
+      '<button class="btn primary wide" data-paid>Взнос оплачен</button></div></section>';
+  }
+
+  function drawQrs() {
+    var els = document.querySelectorAll('[data-spayd]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (typeof window.qrcode !== 'function') { el.parentNode.hidden = true; continue; }
+      try {
+        var q = window.qrcode(0, 'M');
+        q.addData(el.getAttribute('data-spayd'));
+        q.make();
+        el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+      } catch (e) { el.parentNode.hidden = true; }
+    }
+  }
+
+  // Призовые места игрока в прошлых сезонах
+  function medalChips(p) {
+    return medalsOf(state.data.rating, p.name).slice(0, 2).map(function (m) {
+      return '<span class="chip">' + (m.place === 1 ? 'Чемпион' : m.place + '-е место') + ' ' + esc(m.category) + ' · ' + esc(m.season) + '</span>';
+    }).join('');
+  }
+  function myContactsCard(p) {
+    var c = contactOf(p.name) || {}, user = c.telegram || cleanUser(p.telegram);
+    var lines = [];
+    if (user) lines.push('Telegram: @' + esc(user));
+    lines.push(c.phone ? 'Телефон: ' + esc(fmtPhone(c.phone)) : '<span class="hint bad">Телефон не указан: соперники не смогут тебе позвонить</span>');
+    return '<section class="card my-contacts"><p class="h">Мои контакты</p><p>' + lines.join('<br>') + '</p>' +
+      '<p class="m-note">Их видят только твои соперники и организатор.</p>' +
+      (canAct() ? '<div><button class="btn sm" data-myphone>' + (c.phone ? 'Изменить телефон' : 'Добавить телефон') + '</button></div>' : '') + '</section>';
+  }
+  function avatar(p) {
+    var src = photoUrl(p.photo), ini = esc(initials(p.name));
+    return '<div class="avatar" data-ini="' + ini + '">' + (src ? '<img src="' + esc(src) + '" alt="" referrerpolicy="no-referrer">' : ini) + '</div>';
+  }
+  function stat(v, label) { return '<div class="stat"><b>' + esc(v) + '</b><span>' + esc(label) + '</span></div>'; }
+
+  function playerView(name) {
+    var p = pBy(name);
+    if (!p) return empty('Игрок не найден', 'Возможно, имя поменяли. Обнови данные.');
+    var isMe = !!(state.me && state.me.name === p.name);
+    var t = tableOf(p), r = t ? findRow(t.rows, p.name) : null;
+    var ms = live(state.data.matches).filter(function (m) { return m.p1 === p.name || m.p2 === p.name; }).sort(byOrder);
+    var out = [];
+    if (state.stack.length && !inTg) out.push('<button class="back" data-back>' + ICON.back + 'Назад</button>');
+    if (DEMO && isMe && state.demoRole === 'player') out.push('<p class="demo-note">Демо: так игрок видит свою страницу. Попробуй внести или подтвердить счет.</p>');
+    out.push('<section class="hero">' + avatar(p) + '<div><h2 class="p-name">' + esc(p.name) + '</h2><div class="chips">' +
+      (isMe ? '<span class="chip me">это ты</span>' : '') +
+      (p.category ? '<span class="chip">' + esc(p.category) + (p.group ? ' · группа ' + esc(p.group) : '') + '</span>' : '') +
+      (p.ntrp ? '<span class="chip">NTRP ' + esc(p.ntrp) + '</span>' : '') + medalChips(p) + '</div></div></section>');
+    if (p.about) out.push('<p class="about">' + nl2br(esc(p.about)) + '</p>');
+    if (isMe) out.push(myContactsCard(p));
+    else if (contactOf(p.name)) {
+      var ct = contactButtons(p.name);
+      if (ct) out.push('<section class="card my-contacts"><p class="h">Контакты</p>' + ct + '</section>');
+    } else if (p.telegram && !DEMO) out.push(tgLink(cleanUser(p.telegram), 'Написать @' + cleanUser(p.telegram), 'wide'));
+    if (state.admin && !isMe) out.push('<button class="btn wide" data-aplayer="' + esc(p.name) + '">Изменить данные игрока</button>');
+    if (r) out.push('<section class="card stats">' + stat(r.rank, 'место') + stat(r.points, 'очки') + stat(r.wins + '–' + r.losses, 'победы') + stat(r.setsW + ':' + r.setsL, 'сеты') + '</section>');
+    if (ms.length) out.push('<section class="card"><div class="card-head"><h2 class="card-title">Матчи</h2><span class="sub">' + ms.filter(isCounted).length + ' из ' + ms.length + ' сыграно</span></div>' + ms.map(function (m) { return matchItem(m, p.name, state.admin && !isMe ? 'admin' : ''); }).join('') + '</section>');
+    else if (p.status === PAID || !isMe) out.push(empty('Матчей пока нет', p.group ? 'Расписание появится после жеребьевки.' : 'Расписание появится после распределения по группам.'));
+    return out.join('');
+  }
+
+  /* --- Плей-офф --- */
+
+  function pairCard(seedA, nameA, seedB, nameB) {
+    function row(seed, name) {
+      return '<div class="pair-row"><span class="seed' + (/[12]$/.test(seed) ? ' zone' : '') + '">' + esc(seed) + '</span>' +
+        (name ? '<button class="sb-name link" data-player="' + esc(name) + '">' + esc(name) + '</button>' : '<span class="sb-name tbd">—</span>') + '</div>';
+    }
+    return '<div class="pair">' + row(seedA, nameA) + row(seedB, nameB) + '</div>';
+  }
+
+  function playoffView() {
+    var s = S(), cat = state.cat, out = [catSwitch()];
+    var ms = live(state.data.matches).filter(function (m) { return m.category === cat && m.stage !== 'Группа'; });
+    var groups = state.tables.filter(function (t) { return t.category === cat; });
+    var places = finalPlaces(ms);
+    if (places.some(Boolean)) out.push(placesCard(places));
+    var anySemi = ms.some(function (m) { return SEMI_STAGES.indexOf(m.stage) >= 0; });
+    var titles = { 1: ['Полуфиналы', 'за 1–4 места'], 5: ['Утешительные полуфиналы', 'за 5–8 места'], 9: ['Полуфиналы за 9 место', 'за 9–12 места'] };
+    if (!anySemi) {
+      // сетка по текущей таблице, пока полуфиналы не созданы
+      var plan = groups.length && groups.length <= 2 ? bracketPlan(groups) : [];
+      var seed = function (name) {
+        for (var i = 0; i < groups.length; i++) { var r = findRow(groups[i].rows, name); if (r) return (groups.length > 1 ? groups[i].group : '') + r.rank; }
+        return '';
+      };
+      var semiPlan = plan.filter(function (x) { return x.semis; });
+      if (semiPlan.length) {
+        out.push('<section class="card"><div class="card-head"><h2 class="card-title">Полуфиналы</h2><span class="sub">по текущей таблице</span></div>' +
+          semiPlan.map(function (x, i) {
+            return (i ? '<div class="sub-h"><p class="h">' + titles[x.bracket.base][0] + '</p></div>' : '') +
+              x.semis.map(function (pr) { return pairCard(seed(pr[0]), pr[0], seed(pr[1]), pr[1]); }).join('');
+          }).join('') + '</section>');
+      } else out.push(empty('Сетки пока нет', 'Пары плей-офф появятся после группового этапа.'));
+    } else {
+      var mode = state.admin ? 'admin' : '';
+      BRACKETS.forEach(function (b) {
+        var list = ms.filter(function (m) { return m.stage === b.semi; }).sort(byOrder);
+        if (list.length) out.push('<section class="card"><div class="card-head"><h2 class="card-title">' + titles[b.base][0] + '</h2>' + (b.base > 1 ? '<span class="sub">' + titles[b.base][1] + '</span>' : '') + '</div>' +
+          list.map(function (m) { return matchItem(m, null, mode); }).join('') + '</section>');
+      });
+    }
+    var fin = parseDate(seasonDates(s).finalDay);
+    var finals = ms.filter(function (m) { return FINAL_STAGES.indexOf(m.stage) >= 0; }).sort(byOrder);
+    var fd = '<section class="card"><div class="card-head"><h2 class="card-title">Финальный день</h2>' + (fin !== null ? '<span class="sub">' + fmtDate(fin) + '</span>' : '') + '</div>';
+    if (s['Место финального дня']) fd += '<div class="fd-meta"><span>' + esc(s['Место финального дня']) + '</span></div>';
+    if (finals.length) fd += finals.map(function (m) { return matchItem(m, null, state.admin ? 'admin' : ''); }).join('');
+    else fd += '<div class="fd-meta"><span>Играют все участники уровня: финалы и матчи за остальные места. Пары сложатся после полуфиналов.</span></div>';
+    if (s['Программа финального дня']) fd += '<div class="sub-h"><p class="h">Программа</p></div>' + program(s['Программа финального дня']);
+    out.push(fd + '</section>');
+    return out.join('');
+  }
+  function finalPlaces(ms) {
+    var places = [], last = 0;
+    ms.forEach(function (m) {
+      var q = stagePlace(m.stage);
+      if (q) last = Math.max(last, q + 1);
+      if (q && isCounted(m)) { places[q - 1] = matchWinner(m); places[q] = matchLoser(m); }
+    });
+    for (var i = 0; i < last; i++) places[i] = places[i] || null;
+    return places.slice(0, last);
+  }
+  function placesCard(places) {
+    return '<section class="card"><div class="card-head"><h2 class="card-title">Итоговые места</h2></div>' + places.map(function (n, i) {
+      return '<div class="place-row' + (i < 3 ? ' top' : '') + '"><span class="place-n">' + (i + 1) + '</span>' +
+        (n ? '<button class="sb-name link" data-player="' + esc(n) + '">' + esc(n) + '</button>' : '<span class="sb-name tbd">—</span>') + '</div>';
+    }).join('') + '</section>';
+  }
+  function program(text) {
+    return String(text).split(/\n+/).map(function (line) {
+      var m = line.match(/^\s*(\d{1,2}[:.]\d{2})\s*[—–-]\s*(.+)$/);
+      if (m) return '<div class="prog-row"><span class="prog-time">' + esc(m[1]) + '</span><span>' + esc(m[2]) + '</span></div>';
+      return line.trim() ? '<div class="prog-row"><span></span><span>' + esc(line.trim()) + '</span></div>' : '';
+    }).join('');
+  }
+
+  /* --- Управление (видит только организатор) --- */
+
+  function adminCounts() {
+    var d = state.data;
+    return {
+      check: live(d.players).filter(function (p) { return p.status === PAY_CHECK; }).length,
+      matches: live(d.matches).filter(needsAttention).length
+    };
+  }
+
+  function adminView() {
+    var c = adminCounts();
+    var segs = [['players', 'Игроки', c.check], ['matches', 'Матчи', c.matches], ['season', 'Сезон', 0], ['broadcast', 'Рассылка', 0]];
+    var out = ['<div class="seg sm" role="group" aria-label="Раздел управления">' + segs.map(function (s) {
+      return '<button data-aseg="' + s[0] + '" aria-pressed="' + (state.adminSeg === s[0]) + '">' + s[1] + (s[2] ? '<span class="badge">' + s[2] + '</span>' : '') + '</button>';
+    }).join('') + '</div>'];
+    if (DEMO) out.push('<p class="demo-note">Демо: это вкладка организатора. Изменения сохраняются только в этом окне.</p>');
+    if (state.adminSeg === 'players') out.push(adminPlayers());
+    else if (state.adminSeg === 'matches') out.push(adminMatches());
+    else if (state.adminSeg === 'season') out.push(adminSeason());
+    else out.push(adminBroadcast());
+    return out.join('');
+  }
+
+  function prow(p, meta, act) {
+    return '<div class="prow"><button class="prow-main link" data-aplayer="' + esc(p.name) + '"><span class="pr-name">' + esc(p.name) + '</span><span class="pr-meta">' + meta + '</span></button><div class="m-actions">' + (act || '') + '</div></div>';
+  }
+
+  function adminPlayers() {
+    var d = state.data, ps = live(d.players);
+    var active = activePlayers(d);
+    var check = ps.filter(function (p) { return p.status === PAY_CHECK; });
+    var wait = ps.filter(function (p) { return p.status === PAY_WAIT; });
+    var cancelled = ps.filter(function (p) { return p.status === CANCELLED; });
+    var paid = active.filter(function (p) { return p.status === PAID; }).length;
+    var noGroup = active.filter(function (p) { return !p.group; }).length;
+    var out = ['<section class="card kpis">' + stat(active.length, 'заявок') + stat(paid, 'оплатили') + stat(check.length, 'проверить') + stat(noGroup, 'без группы') + '</section>'];
+    if (check.length) out.push('<section class="card"><div class="card-head"><h2 class="card-title">Проверь оплату</h2><span class="sub">сверь вариабельный символ в выписке</span></div>' +
+      check.map(function (p) { return prow(p, esc(p.category) + ' · VS ' + esc(p.no), '<button class="btn sm primary" data-apay="' + esc(p.name) + '">Оплата получена</button>'); }).join('') + '</section>');
+    if (wait.length) out.push('<section class="card"><div class="card-head"><h2 class="card-title">Ждем оплату</h2></div>' +
+      wait.map(function (p) {
+        var rd = parseDate(p.regDate);
+        return prow(p, esc(p.category) + ' · VS ' + esc(p.no) + (rd !== null ? ' · запись ' + fmtDate(rd, true) : ''), '<button class="btn sm" data-apay="' + esc(p.name) + '">Отметить оплату</button>');
+      }).join('') + '</section>');
+    out.push(catSwitch());
+    var inCat = active.filter(function (p) { return p.category === state.cat; }).sort(function (a, b) {
+      return String(a.group || 'Я').localeCompare(String(b.group || 'Я')) || a.name.localeCompare(b.name);
+    });
+    var counts = GROUPS.map(function (g) { return g + ': ' + inCat.filter(function (p) { return p.group === g; }).length; }).join(' · ');
+    out.push('<section class="card"><div class="card-head"><h2 class="card-title">Группы · ' + esc(state.cat || '') + '</h2><span class="sub">' + esc(counts) + '</span></div>' +
+      (inCat.length ? inCat.map(function (p) {
+        var pc = contactOf(p.name);
+        var meta = [pc && pc.phone ? esc(fmtPhone(pc.phone)) : '<span class="pill warn">нет телефона</span>'];
+        if (p.status !== PAID) meta.push('<span class="pill warn">' + esc(p.status === PAY_CHECK ? 'оплата на проверке' : 'не оплачено') + '</span>');
+        if (!p.tgId) meta.push('<span class="pill muted">бот не подключен</span>');
+        var tog = '<span class="gtoggle">' + GROUPS.map(function (g) {
+          return '<button data-agroup="' + esc(p.name) + '" data-g="' + g + '" aria-pressed="' + (p.group === g) + '" aria-label="Группа ' + g + '">' + g + '</button>';
+        }).join('') + '</span>';
+        return prow(p, meta.join(' · '), tog);
+      }).join('') : '<p class="pad m-note">В этой категории пока никого нет.</p>') +
+      '<p class="pad m-note">Нажми на букву, чтобы поставить игрока в группу. Когда все расставлены, создай расписание во вкладке «Сезон».</p></section>');
+    out.push('<button class="btn wide" data-anew>+ Добавить игрока вручную</button>');
+    if (cancelled.length) out.push('<details class="card gm"><summary>Отмененные регистрации: ' + cancelled.length + '</summary>' +
+      cancelled.map(function (p) { return prow(p, esc(p.category) + ' · VS ' + esc(p.no), ''); }).join('') + '</details>');
+    return out.join('');
+  }
+
+  function adminMatches() {
+    var all = live(state.data.matches);
+    var attn = all.filter(needsAttention).sort(byOrder);
+    var out = ['<section class="card"><div class="card-head"><h2 class="card-title">Требует внимания</h2><span class="sub">' + attn.length + '</span></div>' +
+      (attn.length ? attn.map(function (m) { return matchItem(m, null, 'admin', true); }).join('') : '<p class="pad m-note">Споров, неподтвержденных счетов и просроченных матчей нет.</p>') + '</section>'];
+    out.push(catSwitch());
+    out.push('<div class="seg sm" role="group" aria-label="Этап"><button data-astage="groups" aria-pressed="' + (state.adminStage === 'groups') + '">Группы</button><button data-astage="playoff" aria-pressed="' + (state.adminStage === 'playoff') + '">Плей-офф</button></div>');
+    var ms = all.filter(function (m) { return m.category === state.cat; });
+    if (state.adminStage === 'groups') {
+      var gs = GROUPS.concat(ms.map(function (m) { return m.group; })).filter(function (g, i, arr) { return g && arr.indexOf(g) === i; });
+      var any = false;
+      gs.forEach(function (g) {
+        var list = ms.filter(function (m) { return m.stage === 'Группа' && m.group === g; }).sort(byOrder);
+        if (!list.length) return;
+        any = true;
+        out.push('<section class="card"><div class="card-head"><h2 class="card-title">Группа ' + esc(g) + '</h2><span class="sub">' + list.filter(isCounted).length + ' из ' + list.length + ' сыграно</span></div>' +
+          list.map(function (m) { return matchItem(m, null, 'admin'); }).join('') + '</section>');
+      });
+      if (!any) out.push(empty('Матчей групп нет', 'Распредели игроков по группам и создай расписание во вкладке «Сезон».'));
+    } else {
+      var po = ms.filter(function (m) { return m.stage !== 'Группа'; }).sort(byOrder);
+      if (po.length) out.push('<section class="card"><div class="card-head"><h2 class="card-title">Плей-офф</h2></div>' + po.map(function (m) { return matchItem(m, null, 'admin'); }).join('') + '</section>');
+      else out.push(empty('Матчей плей-офф нет', 'Их можно создать во вкладке «Сезон» после группового этапа.'));
+    }
+    return out.join('');
+  }
+
+  function adminActions(m) {
+    var st = statusOf(m), id = esc(m.id), b = [];
+    if (st === 'pending' || st === 'dispute') {
+      b.push('<button class="btn sm primary" data-aaccept="' + id + '">Засчитать</button>');
+      b.push('<button class="btn sm" data-ascore="' + id + '">Исправить</button>');
+      b.push('<button class="btn sm danger" data-areset="' + id + '">Сбросить</button>');
+    } else if (st === 'done') {
+      b.push('<button class="btn sm" data-ascore="' + id + '">Исправить</button>');
+      b.push('<button class="btn sm danger" data-areset="' + id + '">Сбросить</button>');
+    } else if (m.p1 && m.p2) {
+      b.push('<button class="btn sm primary" data-ascore="' + id + '">Внести счет</button>');
+    }
+    b.push('<button class="btn sm" data-amatch="' + id + '">Изменить</button>');
+    return '<div class="m-actions">' + b.join('') + '</div>';
+  }
+
+  var SEASON_FIELDS = [
+    ['Название', 'Название лиги', 'text'],
+    ['Сезон', 'Сезон', 'text'],
+    ['Старт сезона', 'Старт сезона', 'date'],
+    ['Конец групп', 'Последний день группового этапа', 'date'],
+    ['Финальный день', 'Финальный день', 'date'],
+    ['Место финального дня', 'Место финального дня', 'text'],
+    ['Программа финального дня', 'Программа финального дня', 'area', 'Каждая строка: время — событие'],
+    ['Объявление', 'Объявление на главной', 'area'],
+    ['О лиге', 'Текст «О лиге» на главной', 'area'],
+    ['Регистрация открыта', 'Регистрация', 'yesno'],
+    ['Мест в категории', 'Мест в каждом уровне', 'number', 'Уровень запускается от 6 человек, максимум 12'],
+    ['Категории', 'Уровни', 'area', 'Каждая строка: название — описание. Оставь только те уровни, которые играют в этом сезоне'],
+    ['Взнос (Kč)', 'Взнос, Kč', 'number'],
+    ['Счет для оплаты', 'Счет для оплаты', 'text', 'Номер счета с кодом банка, например 1234567890/3030, или IBAN'],
+    ['Получатель', 'Получатель платежа', 'text'],
+    ['QR для оплаты', 'Свой QR-код для оплаты', 'qr', 'Необязательно. Если загрузить картинку QR-кода из банка, игроки увидят ее вместо QR, который приложение собирает из номера счета.'],
+    ['Организатор', 'Организаторы', 'text', 'Имена пользователей в Telegram через запятую. Эти люди видят вкладку «Управление»']
+  ];
+
+  function adminSeason() {
+    var s = S();
+    var form = '<form class="card" id="setForm" data-form novalidate><div class="card-head"><h2 class="card-title">Настройки сезона</h2></div><div class="form-body">' +
+      SEASON_FIELDS.map(function (f, i) {
+        var v = s[f[0]] == null ? '' : String(s[f[0]]), id = 'set' + i, ctl;
+        if (f[2] === 'area') ctl = '<textarea class="inp" id="' + id + '" data-key="' + esc(f[0]) + '" rows="' + (f[0] === 'Программа финального дня' ? 7 : 3) + '">' + esc(v) + '</textarea>';
+        else if (f[2] === 'qr') ctl = qrUpload(id, f[0], v);
+        else if (f[2] === 'yesno') ctl = '<select class="inp" id="' + id + '" data-key="' + esc(f[0]) + '">' + opt('да', 'Открыта', regOpen(s)) + opt('нет', 'Закрыта', !regOpen(s)) + '</select>';
+        else ctl = '<input class="inp" id="' + id + '" data-key="' + esc(f[0]) + '" type="' + f[2] + '" value="' + esc(v) + '"' + (f[2] === 'number' ? ' inputmode="numeric" min="0"' : '') + '>';
+        var hint = f[3] ? esc(f[3]) : '';
+        if (f[0] === 'Счет для оплаты') hint = '<span id="accHint">' + accHint(v) + '</span><br>' + hint;
+        return field(f[1], ctl, hint);
+      }).join('') +
+      '<p class="form-msg" id="setMsg"></p><button class="btn primary wide" type="submit">Сохранить</button></div></form>';
+    var gens = [
+      ['groups', 'Расписание групп', 'Каждый с каждым в своей группе. Сроки туров расставятся по неделям от даты старта.'],
+      ['semis', 'Полуфиналы', 'По таблицам групп: A1 — B2, B1 — A2 и утешительные A3 — B4, B3 — A4.'],
+      ['final', 'Финальный день', 'По итогам полуфиналов: финал и матчи за 3-е, 5-е и 7-е места.'],
+      ['rating', 'Итоги сезона', 'После финального дня: записывает итоговые места в каждом уровне, игрокам приходит сообщение с их местом. Повторный запуск пересчитает этот сезон.']
+    ];
+    var gen = '<section class="card"><div class="card-head"><h2 class="card-title">Расписание</h2></div>' + gens.map(function (g) {
+      var c = state.genConfirm && state.genConfirm.kind === g[0] ? state.genConfirm.text : '';
+      return '<div class="gen-row"><h3>' + g[1] + '</h3><p class="m-note">' + g[2] + '</p>' +
+        (c ? '<div class="warnbox"><span>' + esc(c) + '</span><div class="m-actions"><button class="btn sm primary" data-gen="' + g[0] + '" data-force="1">Да, создать</button><button class="btn sm" data-gencancel>Отмена</button></div></div>'
+          : '<div><button class="btn sm primary" data-gen="' + g[0] + '">' + (g[0] === 'rating' ? 'Записать' : 'Создать') + '</button></div>') + '</div>';
+    }).join('') + '</section>';
+    return form + gen;
+  }
+  // Свой QR-код: картинка хранится в настройках как data:URL, поэтому перед сохранением уменьшается
+  function qrUpload(id, key, v) {
+    return '<div class="qr-up"><input type="hidden" id="' + id + '" data-key="' + esc(key) + '" value="' + esc(v) + '">' +
+      '<img id="qrPreview" alt="Загруженный QR-код"' + (v ? ' src="' + esc(v) + '"' : ' hidden') + '>' +
+      '<div class="row"><label class="btn sm"><span id="qrPick">' + (v ? 'Заменить картинку' : 'Загрузить картинку') + '</span><input type="file" id="qrFile" accept="image/*" hidden></label>' +
+      '<button type="button" class="btn sm" data-qrclear' + (v ? '' : ' hidden') + '>Убрать</button></div></div>';
+  }
+  function shrinkImage(img) {
+    var sizes = [480, 400, 320];
+    for (var i = 0; i < sizes.length; i++) {
+      var k = Math.min(1, sizes[i] / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      var g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      var url = c.toDataURL('image/png');
+      if (url.length <= 45000) return url;
+      url = c.toDataURL('image/jpeg', 0.9);
+      if (url.length <= 45000) return url;
+    }
+    return '';
+  }
+  function readQr(file) {
+    var msg = $('#setMsg'), fr = new FileReader();
+    var say = function (text, bad) { if (msg) { msg.className = 'form-msg' + (bad ? ' err' : ''); msg.textContent = text; } };
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var url = shrinkImage(img);
+        if (!url) { say('Картинка слишком большая. Обрежь ее до самого QR-кода и попробуй еще раз.', true); return; }
+        document.querySelector('[data-key="QR для оплаты"]').value = url;
+        var pv = $('#qrPreview'); pv.src = url; pv.hidden = false;
+        var cl = document.querySelector('[data-qrclear]'); if (cl) cl.hidden = false;
+        $('#qrPick').textContent = 'Заменить картинку';
+        state.formDirty = true;
+        say('Картинка загружена. Нажми «Сохранить».');
+      };
+      img.onerror = function () { say('Не получилось открыть картинку. Нужен файл PNG или JPG.', true); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+
+  function accHint(v) {
+    if (!String(v).trim()) return S()['QR для оплаты'] ? 'Игроки увидят твой QR-код. Счет можно не указывать.' : 'Пока счета нет, игроки не увидят QR-код.';
+    return czIban(v) ? '<span class="hint ok">Счет распознан, QR-код для оплаты будет работать.</span>' : '<span class="hint bad">Не удалось распознать счет. Проверь номер и код банка.</span>';
+  }
+
+  function adminBroadcast() {
+    var d = state.data, aud = state.bcAudience;
+    var auds = [['all', 'Всем'], ['paid', 'Оплатившим'], ['unpaid', 'Не оплатившим']];
+    var reach = broadcastList(d, aud).length;
+    var total = activePlayers(d).filter(function (p) {
+      return aud === 'paid' ? p.status === PAID : aud === 'unpaid' ? p.status === PAY_WAIT : true;
+    }).length;
+    return '<section class="card"><div class="card-head"><h2 class="card-title">Рассылка</h2></div><div class="form-body">' +
+      '<div class="seg sm" role="group" aria-label="Кому">' + auds.map(function (a) {
+        return '<button data-aud="' + a[0] + '" aria-pressed="' + (aud === a[0]) + '">' + a[1] + '</button>';
+      }).join('') + '</div>' +
+      field('Сообщение', '<textarea class="inp" id="bcText" data-form rows="5" maxlength="3500" placeholder="Например: расписание групп готово, открой лигу и договорись о первом матче">' + esc(state.bcText) + '</textarea>') +
+      '<p class="m-note">Сообщение придет от бота лиги с кнопкой «Открыть лигу». Получат: ' + reach + ' из ' + total + '.' +
+      (total > reach ? ' Остальным сообщение не придет: они еще не подключили бота.' : '') + '</p>' +
+      '<button class="btn primary wide" id="bcSend" data-bcsend' + (reach ? '' : ' disabled') + '>Отправить</button></div></section>';
+  }
+
+  /* ---------- Всплывающие формы ---------- */
+
+  var sheetCtx = null;
+  function openSheet(html, ctx) {
+    sheetCtx = ctx || null;
+    var o = $('#overlay');
+    o.innerHTML = html;
+    o.hidden = false;
+    syncBack();
+  }
+  // Просмотр глазами игрока: только для организатора, ничего не меняет
+  function viewBar() {
+    var who = state.viewAs === '*guest' ? 'нового игрока, который еще не записан' : state.viewAs;
+    return '<div class="view-bar"><span>Ты смотришь глазами: <b>' + esc(who) + '</b>. Кнопки здесь ничего не меняют.</span><button class="btn sm" data-viewas="">Выйти</button></div>';
+  }
+  function openViewPick() {
+    var ps = activePlayers(state.data).slice().sort(function (a, b) { return catIndex(a.category) - catIndex(b.category) || (a.name < b.name ? -1 : 1); });
+    openSheet('<div class="sheet"><div class="sheet-head"><h2 class="card-title">Глазами игрока</h2><button type="button" class="icon-btn plain" data-close aria-label="Закрыть">' + ICON.x + '</button></div>' +
+      '<div class="pick-list"><button class="btn" data-viewas="*guest">Новый игрок, еще не записан</button>' +
+      ps.map(function (p) { return '<button class="btn" data-viewas="' + esc(p.name) + '">' + esc(p.name) + ' · ' + esc(p.category || 'без уровня') + (p.status !== PAID ? ' · ' + esc(lower(p.status)) : '') + '</button>'; }).join('') +
+      (ps.length ? '' : '<p class="m-note">Пока никто не записался, поэтому можно посмотреть только как новичок.</p>') + '</div></div>');
+  }
+
+  function closeSheet() { $('#overlay').hidden = true; $('#overlay').innerHTML = ''; sheetCtx = null; syncBack(); }
+
+  function scoreInput(idn, label) {
+    return '<input id="' + idn + '" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="' + esc(label) + '">';
+  }
+  function openScore(id, admin) {
+    var m = matchBy(id), me = state.me;
+    if (!m || (!admin && !me)) return;
+    var leftName, rightName, flip = false;
+    if (admin) { leftName = m.p1; rightName = m.p2; }
+    else { flip = m.p2 === me.name; leftName = 'Ты'; rightName = flip ? m.p1 : m.p2; }
+    var first = function (n) { return String(n).split(' ')[0]; };
+    openSheet('<form class="sheet" id="scoreForm" novalidate>' +
+      '<div class="sheet-head"><h2 class="card-title">Счет матча</h2><button type="button" class="icon-btn plain" data-close aria-label="Закрыть">' + ICON.x + '</button></div>' +
+      '<p class="m-note">' + esc(stageLabel(m, admin)) + ' · ' + esc(admin ? m.p1 + ' — ' + m.p2 : 'ты против: ' + rightName + '. Твои геймы в левой колонке.') + '</p>' +
+      '<div class="score-grid"><span></span><span class="colh">' + esc(first(leftName)) + '</span><span class="colh">' + esc(first(rightName)) + '</span>' +
+      '<span class="lab">Сет 1</span>' + scoreInput('s1a', 'Сет 1, левый игрок') + scoreInput('s1b', 'Сет 1, правый игрок') +
+      '<span class="lab">Сет 2</span>' + scoreInput('s2a', 'Сет 2, левый игрок') + scoreInput('s2b', 'Сет 2, правый игрок') +
+      '<div class="row-c" id="stbRow" hidden><span class="lab">Супертай-брейк</span>' + scoreInput('s3a', 'Супертай-брейк, левый игрок') + scoreInput('s3b', 'Супертай-брейк, правый игрок') + '</div>' +
+      '</div>' +
+      (admin ? '<div class="m-actions"><button type="button" class="btn sm" data-walkover="1">Неявка: победа ' + esc(first(m.p1)) + '</button><button type="button" class="btn sm" data-walkover="2">Неявка: победа ' + esc(first(m.p2)) + '</button></div>' +
+        field('Примечание', '<input class="inp" id="scoreNote" maxlength="200" value="' + esc(m.note || '') + '">') : '') +
+      '<p class="form-msg" id="formMsg">Введи счет по сетам.</p>' +
+      '<button class="btn primary wide" id="sendScore" type="submit" disabled>' + (admin ? 'Сохранить счет' : 'Отправить счет') + '</button>' +
+      '</form>', { kind: 'score', m: m, admin: admin, flip: flip });
+    if (admin && m.score) {
+      var sc = parseScore(m.score);
+      if (sc) sc.sets.forEach(function (s, i) { var a = $('#s' + (i + 1) + 'a'), b = $('#s' + (i + 1) + 'b'); if (a && b) { a.value = s[0]; b.value = s[1]; } });
+      checkScore();
+    }
+    setTimeout(function () { var f = $('#s1a'); if (f && !f.value) f.focus(); }, 60);
+  }
+  function readSets() {
+    var v = function (id) { var x = $('#' + id).value.replace(/\D/g, ''); return x === '' ? NaN : parseInt(x, 10); };
+    var sets = [[v('s1a'), v('s1b')], [v('s2a'), v('s2b')]];
+    var filled = sets.every(function (s) { return !isNaN(s[0]) && !isNaN(s[1]); });
+    var split = filled && (sets[0][0] > sets[0][1]) !== (sets[1][0] > sets[1][1]);
+    $('#stbRow').hidden = !split;
+    if (split) sets.push([v('s3a'), v('s3b')]);
+    return { sets: sets, complete: filled && (!split || (!isNaN(sets[2][0]) && !isNaN(sets[2][1]))) };
+  }
+  function checkScore() {
+    var r = readSets(), msg = $('#formMsg'), btn = $('#sendScore');
+    var err = validateSets(r.sets);
+    btn.disabled = !!err;
+    if (!r.complete) { msg.className = 'form-msg'; msg.textContent = r.sets.length === 3 ? 'По сетам 1:1, введи супертай-брейк.' : 'Введи счет по сетам.'; return; }
+    if (err) { msg.className = 'form-msg err'; msg.textContent = err; return; }
+    var sc = parseScore(scoreText(r.sets));
+    msg.className = 'form-msg ok';
+    if (sheetCtx && sheetCtx.admin) msg.textContent = 'Победа: ' + (sc.winner === 1 ? sheetCtx.m.p1 : sheetCtx.m.p2) + ', ' + Math.max(sc.won[0], sc.won[1]) + ':' + Math.min(sc.won[0], sc.won[1]) + ' по сетам';
+    else msg.textContent = (sc.winner === 1 ? 'Победа ' : 'Поражение ') + sc.won[0] + ':' + sc.won[1] + ' по сетам';
+  }
+  function submitScore() {
+    var ctx = sheetCtx;
+    if (!ctx) return;
+    var r = readSets();
+    if (validateSets(r.sets)) return;
+    var sets = ctx.flip ? r.sets.map(function (s) { return [s[1], s[0]]; }) : r.sets;
+    var btn = $('#sendScore');
+    btn.disabled = true; btn.textContent = 'Сохраняем…';
+    var payload = { action: ctx.admin ? 'adminScore' : 'submit', matchId: ctx.m.id, score: scoreText(sets) };
+    if (ctx.admin) payload.note = $('#scoreNote').value;
+    post(payload).then(function (res) {
+      if (!res || !res.ok) {
+        var msg = $('#formMsg'); msg.className = 'form-msg err'; msg.textContent = (res && res.error) || 'Не получилось сохранить счет';
+        btn.disabled = false; btn.textContent = ctx.admin ? 'Сохранить счет' : 'Отправить счет'; haptic('error');
+        return;
+      }
+      closeSheet();
+      haptic('success');
+      toast(ctx.admin ? 'Счет сохранен' : 'Счет отправлен. Ждем подтверждения соперника');
+      if (DEMO) { prepare(); render(); } else loadData(true);
+    }).catch(function () {
+      var msg = $('#formMsg'); msg.className = 'form-msg err'; msg.textContent = 'Нет связи. Попробуй еще раз.';
+      btn.disabled = false; btn.textContent = 'Отправить счет';
+    });
+  }
+
+  function openPlayerEdit(name) {
+    var p = name ? pBy(name) : null;
+    var v = function (k) { return p && p[k] != null ? String(p[k]) : ''; };
+    var cats = categories();
+    if (p && p.category && cats.indexOf(p.category) < 0) cats.push(p.category);
+    var phone0 = p && contactOf(p.name) ? fmtPhone(contactOf(p.name).phone) : '';
+    openSheet('<form class="sheet" id="playerForm" novalidate>' +
+      '<div class="sheet-head"><h2 class="card-title">' + (p ? 'Игрок' : 'Новый игрок') + '</h2><button type="button" class="icon-btn plain" data-close aria-label="Закрыть">' + ICON.x + '</button></div>' +
+      (p ? '<p class="m-note">VS ' + esc(p.no) + (p.tgId ? ' · бот подключен' : ' · бот еще не подключен') + '</p>' : '') +
+      field('Имя и фамилия', '<input class="inp" id="pfName" maxlength="60" value="' + esc(v('name')) + '">') +
+      field('Telegram', '<input class="inp" id="pfTg" placeholder="@username" value="' + esc(v('telegram') ? '@' + v('telegram') : '') + '">') +
+      '<div class="two">' +
+      field('Категория', '<select class="inp" id="pfCat">' + opt('', '—', !v('category')) + cats.map(function (c) { return opt(c, c, v('category') === c); }).join('') + '</select>') +
+      field('Группа', '<select class="inp" id="pfGroup">' + opt('', 'Без группы', !v('group')) + GROUPS.map(function (g) { return opt(g, 'Группа ' + g, v('group') === g); }).join('') + '</select>') +
+      '</div><div class="two">' +
+      field('Телефон', '<input class="inp" id="pfPhone" type="tel" inputmode="tel" maxlength="20" placeholder="+420…" value="' + esc(phone0) + '">') +
+      field('Статус', '<select class="inp" id="pfStatus">' + PLAYER_STATUSES.map(function (st) { return opt(st, st, (p ? v('status') : PAID) === st); }).join('') + '</select>') +
+      '</div>' +
+      field('О игроке', '<textarea class="inp" id="pfAbout" rows="3" maxlength="300">' + esc(v('about')) + '</textarea>') +
+      field('Фото', '<input class="inp" id="pfPhoto" placeholder="https://…" value="' + esc(v('photo')) + '">', 'Ссылка на фото. Подойдет ссылка Google Диска с доступом «Все, у кого есть ссылка».') +
+      '<p class="form-msg" id="pfMsg"></p><button class="btn primary wide" type="submit">Сохранить</button></form>', { kind: 'player', original: p ? p.name : '', phone0: phone0 });
+  }
+  function submitPlayer(btn) {
+    var ctx = sheetCtx;
+    var g = function (id) { return $('#' + id).value; };
+    act(btn, {
+      action: 'savePlayer', player: {
+        original: ctx.original || undefined, name: g('pfName'), telegram: g('pfTg'), category: g('pfCat'),
+        group: g('pfGroup'), status: g('pfStatus'), about: g('pfAbout'), photo: g('pfPhoto'),
+        phone: g('pfPhone').trim() !== ctx.phone0 ? g('pfPhone') : undefined
+      }
+    }, 'Игрок сохранен').then(function (res) {
+      if (res && res.ok) {
+        if (ctx.original && res.player && res.player !== ctx.original) {
+          state.stack = state.stack.map(function (n) { return n === ctx.original ? res.player : n; });
+        }
+        closeSheet();
+        if (DEMO) loadContacts();
+        render();
+      } else if (res && res.error) { $('#pfMsg').className = 'form-msg err'; $('#pfMsg').textContent = res.error; }
+    });
+  }
+
+  function openPhoneEdit() {
+    var c = state.me ? contactOf(state.me.name) : null;
+    openSheet('<form class="sheet" id="phoneForm" novalidate>' +
+      '<div class="sheet-head"><h2 class="card-title">Мой телефон</h2><button type="button" class="icon-btn plain" data-close aria-label="Закрыть">' + ICON.x + '</button></div>' +
+      field('Телефон', '<input class="inp" id="myPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+420 777 123 456" value="' + esc(c && c.phone ? fmtPhone(c.phone) : '') + '">', 'Его увидят только твои соперники и организатор.') +
+      '<p class="form-msg" id="phMsg"></p><button class="btn primary wide" type="submit">Сохранить</button></form>', { kind: 'phone' });
+  }
+
+  function openMatchEdit(id) {
+    var m = matchBy(id);
+    if (!m) return;
+    var ps = activePlayers(state.data).filter(function (p) { return p.category === m.category; }).map(function (p) { return p.name; });
+    [m.p1, m.p2].forEach(function (n) { if (n && ps.indexOf(n) < 0) ps.push(n); });
+    var sel = function (idn, cur) { return '<select class="inp" id="' + idn + '">' + opt('', '— определится —', !cur) + ps.map(function (n) { return opt(n, n, n === cur); }).join('') + '</select>'; };
+    openSheet('<form class="sheet" id="matchForm" novalidate>' +
+      '<div class="sheet-head"><h2 class="card-title">Матч</h2><button type="button" class="icon-btn plain" data-close aria-label="Закрыть">' + ICON.x + '</button></div>' +
+      '<p class="m-note">' + esc(stageLabel(m, true)) + '</p>' +
+      field('Игрок 1', sel('mfP1', m.p1), 'Приносит новые мячи') + field('Игрок 2', sel('mfP2', m.p2)) +
+      field('Сыграть до', '<input class="inp" id="mfDl" type="date" value="' + esc(m.deadline || '') + '">') +
+      field('Примечание', '<input class="inp" id="mfNote" maxlength="200" value="' + esc(m.note || '') + '">', 'Его видят все игроки, например «перенос по договоренности»') +
+      '<p class="form-msg" id="mfMsg"></p><button class="btn primary wide" type="submit">Сохранить</button></form>', { kind: 'match', id: id });
+  }
+
+  /* ---------- События ---------- */
+
+  function go(tab) {
+    state.tab = tab; state.stack = []; state.formDirty = false; state.genConfirm = null;
+    haptic(); render(); window.scrollTo(0, 0);
+  }
+  function openPlayer(name) {
+    if (state.stack[state.stack.length - 1] === name) return;
+    if (!state.stack.length && state.tab === 'me' && state.me && state.me.name === name) return;
+    state.stack.push(name); haptic(); render(); window.scrollTo(0, 0);
+  }
+  function back() {
+    if (!$('#overlay').hidden) { closeSheet(); return; }
+    state.stack.pop(); render();
+  }
+
+  var toastTimer = null;
+  function toast(text) {
+    var t = $('#toast');
+    t.textContent = text; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 3200);
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-tg],[data-player],[data-cat],[data-tab],[data-score],[data-confirm],[data-dispute],[data-back],[data-refresh],[data-close],' +
+      '[data-role],[data-aseg],[data-astage],[data-aud],[data-apay],[data-agroup],[data-aplayer],[data-anew],[data-aaccept],[data-ascore],[data-areset],[data-amatch],' +
+      '[data-gen],[data-gencancel],[data-bcsend],[data-paid],[data-copy],[data-walkover],[data-goreg],[data-tmode],[data-myphone],[data-demolink],[data-ext],[data-qrclear],[data-viewpick],[data-viewas]');
+    if (!el) { if (e.target.id === 'overlay') closeSheet(); return; }
+    var A = function (k) { return el.getAttribute(k); };
+    if (el.hasAttribute('data-tg')) {
+      if (inTg) { e.preventDefault(); try { tg.openTelegramLink(el.href); } catch (err) { location.href = el.href; } }
+      return;
+    }
+    if (el.hasAttribute('data-ext')) {
+      if (inTg) { e.preventDefault(); try { tg.openLink(el.href); } catch (err) { location.href = el.href; } }
+      return;
+    }
+    if (el.hasAttribute('data-player')) { closeSheet(); openPlayer(A('data-player')); }
+    else if (el.hasAttribute('data-tmode')) { state.tmode = A('data-tmode'); haptic(); render(); }
+    else if (el.hasAttribute('data-myphone')) openPhoneEdit();
+    else if (el.hasAttribute('data-demolink')) toast('В демо ссылки на контакты не открываются');
+    else if (el.hasAttribute('data-cat')) { state.cat = A('data-cat'); set_('cat', state.cat); haptic(); render(); }
+    else if (el.hasAttribute('data-tab')) go(A('data-tab'));
+    else if (el.hasAttribute('data-score')) openScore(A('data-score'), false);
+    else if (el.hasAttribute('data-confirm')) act(el, { action: 'confirm', matchId: A('data-confirm') }, 'Счет подтвержден');
+    else if (el.hasAttribute('data-dispute')) { if (armed(el, 'Точно оспорить?')) act(el, { action: 'dispute', matchId: A('data-dispute') }, 'Отправили организатору на проверку'); }
+    else if (el.hasAttribute('data-back')) back();
+    else if (el.hasAttribute('data-refresh')) { if (!state.loading) { state.error = ''; state.formDirty = false; loadData(); } }
+    else if (el.hasAttribute('data-close')) closeSheet();
+    else if (el.hasAttribute('data-role')) {
+      state.demoRole = A('data-role'); state.stack = []; state.formDirty = false; state.genConfirm = null;
+      if (state.demoRole !== 'admin') state.demoPlayer = state.demoRole;
+      state.tab = state.demoRole === 'admin' ? 'admin' : 'home';
+      prepare(); render(); window.scrollTo(0, 0);
+    }
+    else if (el.hasAttribute('data-aseg')) { state.adminSeg = A('data-aseg'); state.genConfirm = null; state.formDirty = false; haptic(); render(); }
+    else if (el.hasAttribute('data-astage')) { state.adminStage = A('data-astage'); haptic(); render(); }
+    else if (el.hasAttribute('data-aud')) { state.bcAudience = A('data-aud'); haptic(); render(); }
+    else if (el.hasAttribute('data-apay')) act(el, { action: 'savePlayer', player: { original: A('data-apay'), status: PAID } }, 'Оплата отмечена');
+    else if (el.hasAttribute('data-agroup')) {
+      var p = pBy(A('data-agroup')), g = A('data-g');
+      if (p) act(el, { action: 'savePlayer', player: { original: p.name, group: p.group === g ? '' : g } });
+    }
+    else if (el.hasAttribute('data-aplayer')) openPlayerEdit(A('data-aplayer'));
+    else if (el.hasAttribute('data-anew')) openPlayerEdit('');
+    else if (el.hasAttribute('data-aaccept')) act(el, { action: 'adminAccept', matchId: A('data-aaccept') }, 'Счет засчитан');
+    else if (el.hasAttribute('data-ascore')) openScore(A('data-ascore'), true);
+    else if (el.hasAttribute('data-areset')) { if (armed(el, 'Точно сбросить счет?')) act(el, { action: 'adminReset', matchId: A('data-areset') }, 'Счет сброшен'); }
+    else if (el.hasAttribute('data-amatch')) openMatchEdit(A('data-amatch'));
+    else if (el.hasAttribute('data-gencancel')) { state.genConfirm = null; render(); }
+    else if (el.hasAttribute('data-gen')) {
+      var kind = A('data-gen');
+      act(el, { action: 'generate', kind: kind, force: el.hasAttribute('data-force') }).then(function (res) {
+        if (res && res.confirm) { state.genConfirm = { kind: kind, text: res.confirm }; render(); }
+        else if (res && res.ok) { state.genConfirm = null; toast(res.message); }
+      });
+    }
+    else if (el.hasAttribute('data-bcsend')) {
+      var text = $('#bcText').value.trim();
+      if (!text) { toast('Напиши текст сообщения'); return; }
+      var n = broadcastList(state.data, state.bcAudience).length;
+      if (!armed(el, 'Отправить ' + n + ' ' + plural(n, 'игроку', 'игрокам', 'игрокам') + '?')) return;
+      act(el, { action: 'broadcast', audience: state.bcAudience, text: text }).then(function (res) {
+        if (res && res.ok) { state.bcText = ''; toast(DEMO ? 'Демо: в настоящей лиге сообщение получат ' + res.sent : 'Отправлено: ' + res.sent); render(); }
+      });
+    }
+    else if (el.hasAttribute('data-paid')) act(el, { action: 'paid' }, 'Спасибо! Организатор проверит оплату');
+    else if (el.hasAttribute('data-qrclear')) {
+      document.querySelector('[data-key="QR для оплаты"]').value = '';
+      $('#qrPreview').hidden = true; el.hidden = true; $('#qrPick').textContent = 'Загрузить картинку';
+      state.formDirty = true;
+      var sm = $('#setMsg'); if (sm) { sm.className = 'form-msg'; sm.textContent = 'Картинка убрана. Нажми «Сохранить».'; }
+    }
+    else if (el.hasAttribute('data-viewpick')) openViewPick();
+    else if (el.hasAttribute('data-viewas')) {
+      state.viewAs = A('data-viewas') || null;
+      state.tab = 'home'; state.stack = []; state.contacts = {};
+      closeSheet(); prepare(); render(); window.scrollTo(0, 0);
+      if (!state.viewAs) loadContacts();
+    }
+    else if (el.hasAttribute('data-copy')) {
+      var val = A('data-copy');
+      try {
+        navigator.clipboard.writeText(val).then(function () { toast('Скопировано'); }, function () { toast('Не удалось скопировать'); });
+      } catch (err) { toast('Не удалось скопировать'); }
+    }
+    else if (el.hasAttribute('data-goreg')) { var rf = $('#reg'); if (rf) rf.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else if (el.hasAttribute('data-walkover')) {
+      var w = A('data-walkover') === '1';
+      [['s1a', w ? 6 : 0], ['s1b', w ? 0 : 6], ['s2a', w ? 6 : 0], ['s2b', w ? 0 : 6], ['s3a', ''], ['s3b', '']].forEach(function (x) { $('#' + x[0]).value = x[1]; });
+      $('#scoreNote').value = 'Неявка, техническая победа';
+      checkScore();
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'qrFile' && e.target.files && e.target.files[0]) { readQr(e.target.files[0]); e.target.value = ''; }
+  });
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.closest && t.closest('[data-form]')) state.formDirty = true;
+    if (t.id === 'bcText') { state.bcText = t.value; state.formDirty = true; }
+    if (t.getAttribute && t.getAttribute('data-key') === 'Счет для оплаты') { var h = $('#accHint'); if (h) h.innerHTML = accHint(t.value); }
+    if (t.closest && t.closest('#scoreForm') && /^s\d[ab]$/.test(t.id)) {
+      t.value = t.value.replace(/\D/g, '');
+      var order = ['s1a', 's1b', 's2a', 's2b', 's3a', 's3b'], i = order.indexOf(t.id);
+      if (i >= 0 && i < 4 && t.value.length >= 1) { var nx = $('#' + order[i + 1]); if (nx) nx.focus(); }
+      checkScore();
+    }
+  });
+
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, btn = f.querySelector('[type="submit"]');
+    if (f.id === 'scoreForm') submitScore();
+    else if (f.id === 'reg') {
+      var cat = f.querySelector('input[name="regCat"]:checked');
+      var msg = $('#regMsg');
+      if (!normPhone($('#regPhone').value)) { msg.className = 'form-msg err'; msg.textContent = 'Укажи телефон, например +420 777 123 456'; $('#regPhone').focus(); return; }
+      if (!cat) { msg.className = 'form-msg err'; msg.textContent = 'Выбери уровень'; return; }
+      act(btn, { action: 'register', name: $('#regName').value, phone: $('#regPhone').value, category: cat.value, about: $('#regAbout').value }, 'Готово! Осталось оплатить взнос')
+        .then(function (res) {
+          if (res && res.ok) window.scrollTo(0, 0);
+          else if (res && res.error) { msg.className = 'form-msg err'; msg.textContent = res.error; }
+        });
+    }
+    else if (f.id === 'playerForm') submitPlayer(btn);
+    else if (f.id === 'phoneForm') {
+      var ph = $('#myPhone').value;
+      if (!normPhone(ph)) { $('#phMsg').className = 'form-msg err'; $('#phMsg').textContent = 'Проверь номер, например +420 777 123 456'; return; }
+      act(btn, { action: 'setPhone', phone: ph }, 'Телефон сохранен').then(function (res) {
+        if (res && res.ok) {
+          if (state.me) state.contacts[state.me.name] = { phone: res.phone, telegram: (contactOf(state.me.name) || {}).telegram || cleanUser(state.me.telegram) };
+          closeSheet(); render();
+        } else if (res && res.error) { $('#phMsg').className = 'form-msg err'; $('#phMsg').textContent = res.error; }
+      });
+    }
+    else if (f.id === 'matchForm') {
+      act(btn, { action: 'adminMatch', matchId: sheetCtx.id, p1: $('#mfP1').value, p2: $('#mfP2').value, deadline: $('#mfDl').value, note: $('#mfNote').value }, 'Матч сохранен')
+        .then(function (res) {
+          if (res && res.ok) closeSheet();
+          else if (res && res.error) { $('#mfMsg').className = 'form-msg err'; $('#mfMsg').textContent = res.error; }
+        });
+    }
+    else if (f.id === 'setForm') {
+      var settings = {};
+      f.querySelectorAll('[data-key]').forEach(function (x) { settings[x.getAttribute('data-key')] = x.value; });
+      act(btn, { action: 'saveSettings', settings: settings }, 'Настройки сохранены').then(function (res) {
+        if (res && res.error) { $('#setMsg').className = 'form-msg err'; $('#setMsg').textContent = res.error; }
+      });
+    }
+  });
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#overlay').hidden) closeSheet(); });
+  document.addEventListener('error', function (e) {
+    var img = e.target;
+    if (img && img.tagName === 'IMG' && img.parentNode && img.parentNode.classList.contains('avatar')) {
+      img.parentNode.textContent = img.parentNode.getAttribute('data-ini');
+    }
+  }, true);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !DEMO && state.data) loadData(true); });
+
+  /* ---------- Демо-данные ---------- */
+
+  function demoData() {
+    var t = todayUtc();
+    var dow = new Date(t).getUTCDay();
+    var monday = t - ((dow + 6) % 7) * DAY;
+    var start = monday - 24 * DAY; // сейчас 4-я неделя сезона, старт в пятницу
+    var groupsEnd = start + 58 * DAY, finalDay = start + 71 * DAY;
+    var groups = [
+      ['Tour', 'A', ['Анна Новак', 'Мартин Краль', 'Томаш Черны', 'Ева Маркова']],
+      ['Tour', 'B', ['Ольга Белова', 'Якуб Новотны', 'Виктор Ан', 'Илья Соколов']],
+      ['Challenger', 'A', ['Лена Ким', 'Петр Дворжак', 'Мария Лебедева', 'Адам Горак', 'Игорь Ткач', 'Наталья Ли']]
+    ];
+    var scores = ['6:4 6:3', '4:6 6:4 10:7', '6:2 7:5', '7:6 3:6 10:8', '6:1 6:4', '3:6 6:3 10:6', '7:5 6:4'];
+    var players = [], matches = [], n = 0, no = 100;
+    groups.forEach(function (g, gi) {
+      g[2].forEach(function (name) {
+        no++;
+        players.push({
+          no: String(no), name: name, telegram: no % 4 === 3 ? '' : 'demo_player' + no, phone: '+420000000' + no, category: g[0], group: g[1], ntrp: '', status: PAID,
+          regDate: isoOf(start - (20 - no % 9) * DAY), photo: '',
+          about: name === 'Анна Новак' ? 'Играет с 12 лет, любит длинные розыгрыши с задней линии.' : '',
+          tgId: name === 'Анна Новак' ? '1001' : (no % 5 === 0 ? '' : String(3000 + no))
+        });
+      });
+      var rounds = roundRobin(g[2]), dl = roundDeadlines(isoOf(start), isoOf(groupsEnd), rounds.length);
+      rounds.forEach(function (pairs, r) {
+        var due = parseDate(dl[r]), prevDue = r ? parseDate(dl[r - 1]) : start;
+        pairs.forEach(function (pr, k) {
+          n++;
+          var m = { id: 'M' + ('00' + n).slice(-3), category: g[0], group: g[1], stage: 'Группа', tour: String(r + 1), deadline: dl[r], p1: pr[0], p2: pr[1], score: '', status: NOT_PLAYED, by: '', date: '', note: '' };
+          var current = prevDue < t && due >= t;
+          if (due < t || (current && (k + gi) % 2 === 1)) {
+            m.score = scores[(n + gi) % scores.length]; m.status = CONFIRMED;
+            m.date = isoOf(Math.min(t - DAY, prevDue + (3 + k) * DAY));
+          }
+          matches.push(m);
+        });
+      });
+    });
+    var mine = matches.filter(function (m) { return (m.p1 === 'Анна Новак' || m.p2 === 'Анна Новак') && !m.score; });
+    if (mine[0]) {
+      var m0 = mine[0];
+      m0.score = m0.p1 === 'Анна Новак' ? '4:6 6:3 8:10' : '6:4 3:6 10:8';
+      m0.status = PENDING; m0.by = m0.p1 === 'Анна Новак' ? m0.p2 : m0.p1; m0.date = isoOf(t - DAY);
+    }
+    var other = matches.filter(function (m) { return m.category === 'Challenger' && !m.score; })[0];
+    if (other) { other.score = '6:3 4:6 10:12'; other.status = DISPUTE; other.by = other.p1; other.date = isoOf(t - 2 * DAY); }
+    players.push({ no: '115', name: 'Олег Иванов', telegram: '', phone: '+420000000115', category: 'Tour', group: '', ntrp: '', status: PAY_CHECK, regDate: isoOf(t - 2 * DAY), photo: '', about: '', tgId: '3115' });
+    players.push({ no: '116', name: 'Софья Миронова', telegram: '', phone: '+420000000116', category: 'Challenger', group: '', ntrp: '', status: PAY_WAIT, regDate: isoOf(t - DAY), photo: '', about: '', tgId: '3116' });
+    // итоги двух прошлых сезонов
+    var rating = [];
+    [['Лето 2026', [5, 0, 7, 2, 4, 1, 6, 3]], ['Осень 2026', [0, 1, 4, 6, 2, 7, 3, 5]]].forEach(function (ss, si) {
+      ['Tour', 'Challenger'].forEach(function (cat) {
+        var names = groups.filter(function (g) { return g[0] === cat; }).reduce(function (a, g) { return a.concat(g[2]); }, []);
+        if (si === 0) names[3] = cat === 'Tour' ? 'Виктория Шульц' : names[3];
+        ss[1].filter(function (idx) { return idx < names.length; }).forEach(function (idx, place) {
+          rating.push({ season: ss[0], category: cat, place: String(place + 1), name: names[idx], points: '' });
+        });
+      });
+    });
+    var cats = DEFAULT_CATEGORIES.split('\n').filter(function (l) { return /^(Tour|Challenger)\b/.test(l); }).join('\n');
+    return {
+      settings: {
+        'Название': 'ProSport League', 'Сезон': 'Зима 2027',
+        'Старт сезона': isoOf(start), 'Конец групп': isoOf(groupsEnd), 'Финальный день': isoOf(finalDay),
+        'Место финального дня': 'Клуб и адрес появятся здесь',
+        'Программа финального дня': '10:00 — сбор и разминка\n10:30 — матчи за 5-е и 7-е места\n12:00 — матчи за 3-е место\n13:30 — финал Challenger\n15:00 — выставочный матч тренеров\n16:00 — финал Tour\n17:30 — награждение',
+        'Объявление': 'Пример объявления. Здесь организатор пишет новости лиги: перенос тура, место финального дня, предложения партнеров.',
+        'Организатор': '@prosport_admin', 'Регистрация открыта': 'да', 'Мест в категории': '12',
+        'Категории': cats, 'Взнос (Kč)': '1800', 'Счет для оплаты': '1234567890/3030', 'Получатель': 'PROSPORT EVENTS GROUP s.r.o.'
+      },
+      players: players, matches: matches, rating: rating
+    };
+  }
+
+
+  initTg();
+  render();
+  loadData();
+})();
+</script>
+
+</body>
+</html>
