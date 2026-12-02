@@ -252,6 +252,18 @@ textarea.inp { resize: vertical; line-height: 1.4; }
 .bx-row { display: flex; align-items: center; gap: 6px; padding: 0 9px; min-width: 0; font-size: 13px; }
 .bx-row + .bx-row { border-top: 1px solid var(--line); }
 .bx-row .seed { flex: none; width: 24px; padding: 3px 0; }
+.bx.proj .bx-name:not(.tbd) { color: var(--ink); font-weight: 600; }
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; padding: 6px 16px 18px; }
+.pod { display: grid; justify-items: center; gap: 6px; min-width: 0; text-align: center; }
+.pod .cup { width: 38px; height: 38px; }
+.pod-1 .cup { width: 52px; height: 52px; }
+.cup.gold { color: #E0A82E; } .cup.silver { color: #A9B0BA; } .cup.bronze { color: #C27A45; }
+.pod-name { max-width: 100%; font-weight: 700; font-size: 14px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; border: 0; padding: 0; color: var(--ink); font-family: inherit; cursor: pointer; }
+.pod-name.tbd { color: var(--muted); font-weight: 500; }
+.pod-step { width: 100%; border-radius: 12px 12px 4px 4px; display: grid; place-items: center; font: 800 22px/1 var(--font-display); color: #fff; }
+.pod-1 .pod-step { height: 76px; background: linear-gradient(180deg, #E9B83F, #C98F1C); }
+.pod-2 .pod-step { height: 56px; background: linear-gradient(180deg, #B9C0C9, #8D949E); }
+.pod-3 .pod-step { height: 44px; background: linear-gradient(180deg, #D08A55, #A9612F); }
 .bx-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bx-name.tbd { color: var(--muted); }
 .bx-row.win .bx-name { font-weight: 700; }
@@ -2265,7 +2277,7 @@ textarea.inp { resize: vertical; line-height: 1.4; }
       '<p class="tk-meta">' + esc(stageLabel(m)) + (fdDate(m) ? ' · ' + esc(fdDate(m)) : '') + '</p>' +
       '<p class="tk-when">' + (m.when ? T('Начало: ') + esc(whenText(m)) : T('Время начала назначит организатор')) + '</p></div>' + daysHtml + '</div>' +
       '<div class="tk-vs"><div class="tk-p">' + av(me.name, 'lg me') + '<span>' + esc(me.name) + '</span></div><span class="tk-x">VS</span>' + oppHtml + '</div>' +
-      '<div class="m-actions">' + (finalDayOpen(m) && opp ? '<button class="btn primary" data-score="' + esc(m.id) + '">' + T('Внести счет') + '</button>' : '') +
+      '<div class="m-actions">' + (finalDayOpen(m) && opp && m.id ? '<button class="btn primary" data-score="' + esc(m.id) + '">' + T('Внести счет') + '</button>' : '') +
       '<button class="btn" data-tab="playoff">' + T('Сетка') + '</button></div></section>';
   }
 
@@ -2343,6 +2355,7 @@ textarea.inp { resize: vertical; line-height: 1.4; }
       if (!me.group) return noteCard(T('Ты в лиге!'), '<b>' + esc(me.name) + T('</b>, уровень ') + esc(me.category) + T('. Перед стартом организатор распределит игроков по группам, и бот пришлет расписание и контакты соперников.'), '', 'board');
       var review = myPendingReview()[0];
       var open = live(state.data.matches).filter(function (m) { return (m.p1 === me.name || m.p2 === me.name) && ((m.p1 && m.p2) || isFinalDay(m)) && !isCounted(m) && (statusOf(m) === 'open' || statusOf(m) === 'late' || (isFinalDay(m) && !m.score)); }).sort(byOrder);
+      if (!open.length) { var pf = projectedFinal(me); if (pf) open = [pf]; }
       var next = open.length === 1 ? open[0] : null;
       var html = '';
       if (review) html += T('<section class="card attn"><div class="card-head"><h2 class="card-title">Подтверди счет</h2><span class="sub">внес соперник</span></div>') + matchItem(review, me.name) + '</section>';
@@ -2818,6 +2831,27 @@ textarea.inp { resize: vertical; line-height: 1.4; }
     return '<button type="button" class="bx' + (mine ? ' mine' : '') + (sc && !counted ? ' unconf' : '') + '" data-mopen="' + esc(m.id) + '" aria-label="' + esc(stageLabel(m)) + '">' +
       bxRow(m.p1, sets, 0, w === 1, seedOf ? seedOf(m.p1) : '') + bxRow(m.p2, sets, 1, w === 2, seedOf ? seedOf(m.p2) : '') + '</button>';
   }
+  // Пара, которая сложится по результатам полуфиналов (матч финального дня еще не создан)
+  function projBx(names) {
+    return '<div class="bx tbd proj">' + bxRow(names[0] || '', [], 0) + bxRow(names[1] || '', [], 1) + '</div>';
+  }
+  // Игрок сыграл полуфинал, а матчи финального дня еще не созданы: показываем, за что он будет играть
+  function projectedFinal(me) {
+    var ms = live(state.data.matches).filter(function (m) { return m.category === me.category; });
+    var mine = ms.filter(function (m) { return SEMI_STAGES.indexOf(m.stage) >= 0 && (m.p1 === me.name || m.p2 === me.name) && isCounted(m); })[0];
+    if (!mine) return null;
+    var b = BRACKETS.filter(function (x) { return x.semi === mine.stage; })[0];
+    if (!b) return null;
+    var o = semiOutcome(mine), won = o && o.win === me.name, stage = placeStage(won ? b.base : b.base + 2);
+    if (ms.some(function (m) { return m.stage === stage; })) return null;
+    var other = ms.filter(function (m) { return m.stage === mine.stage && m.id !== mine.id; })[0], oo = semiOutcome(other);
+    return { id: '', stage: stage, category: me.category, deadline: seasonDates(S()).finalDay, p1: me.name, p2: oo ? oo[won ? 'win' : 'lose'] : '', score: '', status: '' };
+  }
+  function semiOutcome(m) {
+    if (!m || !isCounted(m)) return null;
+    var sc = parseScore(m.score), w = sc ? sc.winner : 0;
+    return w ? { win: w === 1 ? m.p1 : m.p2, lose: w === 1 ? m.p2 : m.p1 } : null;
+  }
   function schemeBx(a, b, na, nb) { return '<div class="bx tbd">' + bxRow(na || '', [], 0, false, a) + bxRow(nb || '', [], 1, false, b) + '</div>'; }
   function bracketCard(x, ms, seed) {
     var base = x.bracket.base, at = function (stage) { return ms.filter(function (m) { return m.stage === stage; })[0] || null; };
@@ -2831,6 +2865,13 @@ textarea.inp { resize: vertical; line-height: 1.4; }
         '<div class="br-one"><p class="br-h">' + esc(label(base)) + ' · ' + T('финальный день') + '</p>' + (dm ? bx(dm, seed) : schemeBx(seed(x.direct[0]), seed(x.direct[1]), known ? x.direct[0] : '', known ? x.direct[1] : '')) + '</div></section>';
     }
     var semis = ms.filter(function (m) { return m.stage === x.bracket.semi; }).sort(function (a, b) { return String(a.tour).localeCompare(String(b.tour)); });
+    // Матч за место: созданный — как есть; иначе победители (или проигравшие) полуфиналов, как только те сыграны
+    var nextBx = function (q, side) {
+      var real = at(placeStage(q));
+      if (real) return bx(real);
+      if (semis.length !== 2) return bx(null);
+      return projBx(semis.map(function (m) { var o = semiOutcome(m); return o ? o[side] : ''; }));
+    };
     var left = semis.length === 2 ? semis.map(function (m) { return bx(m, seed); }) : x.semis.map(function (pr) { return schemeBx(seed(pr[0]), seed(pr[1])); });
     var titles = { 1: [T('Основная сетка'), T('за 1–4 места')], 5: [T('Утешительная сетка'), T('за 5–8 места')], 9: [T('Сетка за 9–12 места'), ''] };
     var tt = titles[base] || [label(base), ''];
@@ -2838,8 +2879,8 @@ textarea.inp { resize: vertical; line-height: 1.4; }
       '<div class="br">' +
         '<div class="br-col"><p class="br-h">' + (base === 1 ? T('Полуфиналы') : base === 5 ? T('Утешительные полуфиналы') : T('Полуфиналы')) + '</p><div class="br-semis">' + left.join('') + '</div></div>' +
         '<div class="br-join" aria-hidden="true"></div>' +
-        '<div class="br-col"><p class="br-h">' + esc(label(base)) + '</p><div class="br-top">' + bx(at(placeStage(base))) + '</div></div>' +
-        '<div class="br-col br-low"><p class="br-h">' + esc(label(base + 2)) + '</p>' + bx(at(placeStage(base + 2))) + '</div>' +
+        '<div class="br-col"><p class="br-h">' + esc(label(base)) + '</p><div class="br-top">' + nextBx(base, 'win') + '</div></div>' +
+        '<div class="br-col br-low"><p class="br-h">' + esc(label(base + 2)) + '</p>' + nextBx(base + 2, 'lose') + '</div>' +
       '</div></section>';
   }
   function openMatch(id) {
@@ -2858,11 +2899,23 @@ textarea.inp { resize: vertical; line-height: 1.4; }
     for (var i = 0; i < last; i++) places[i] = places[i] || null;
     return places.slice(0, last);
   }
+  // Кубок: золото, серебро, бронза
+  function cupSvg(cls) {
+    return '<svg class="cup ' + cls + '" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v9c0 7-4.5 12-10 12S14 22 14 15V6z" fill="currentColor"/>' +
+      '<path d="M14 9H7v3c0 5 3.5 8 7.5 8.5M34 9h7v3c0 5-3.5 8-7.5 8.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M21 27h6v6h-6z" fill="currentColor"/><path d="M15 36h18l2 6H13z" fill="currentColor"/>' +
+      '<path d="M19 10c0 5 1 8 3 10" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  }
   function placesCard(places) {
-    return T('<section class="card"><div class="card-head"><h2 class="card-title">Итоговые места</h2></div>') + places.map(function (n, i) {
-      return '<div class="place-row' + (i < 3 ? ' top' : '') + '"><span class="place-n">' + (i + 1) + '</span>' +
-        (n ? '<button class="sb-name link" data-player="' + esc(n) + '">' + esc(n) + '</button>' : '<span class="sb-name tbd">—</span>') + '</div>';
-    }).join('') + '</section>';
+    var nm = function (n) { return n ? '<button class="pod-name link" data-player="' + esc(n) + '">' + esc(n) + '</button>' : '<span class="pod-name tbd">—</span>'; };
+    var step = function (i, cls) {
+      return '<div class="pod pod-' + (i + 1) + '">' + cupSvg(cls) + nm(places[i]) + '<div class="pod-step"><span>' + (i + 1) + '</span></div></div>';
+    };
+    var podium = '<div class="podium">' + step(1, 'silver') + step(0, 'gold') + step(2, 'bronze') + '</div>';
+    var rest = places.slice(3).map(function (n, k) {
+      return '<div class="place-row"><span class="place-n">' + (k + 4) + '</span>' + (n ? '<button class="sb-name link" data-player="' + esc(n) + '">' + esc(n) + '</button>' : '<span class="sb-name tbd">—</span>') + '</div>';
+    }).join('');
+    return T('<section class="card"><div class="card-head"><h2 class="card-title">Итоговые места</h2></div>') + podium + rest + '</section>';
   }
   function program(text) {
     return String(text).split(/\n+/).map(function (line) {
